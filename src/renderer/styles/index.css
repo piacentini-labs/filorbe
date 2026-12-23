@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root { color-scheme: light; font-size: calc(16px * var(--font-scale, 1)); }
+:root.dark { color-scheme: dark; }
+body { margin: 0; background: #f6f7f9; color: #1f2937; font-family: "Segoe UI", system-ui, sans-serif; }
+.dark body { background: #0f1419; color: #e5e7eb; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #9ca3af66; border-radius: 6px; }
+
+/* FullCalendar : accord avec le thème */
+.fc { --fc-border-color: #d1d5db; --fc-page-bg-color: transparent; --fc-neutral-bg-color: #e5e7eb55; --fc-today-bg-color: #6366f11f; --fc-button-bg-color: #4f46e5; --fc-button-border-color: #4f46e5; --fc-button-hover-bg-color: #4338ca; --fc-button-hover-border-color: #4338ca; --fc-button-active-bg-color: #3730a3; --fc-button-active-border-color: #3730a3; }
+.dark .fc { --fc-border-color: #374151; --fc-neutral-bg-color: #1f293799; --fc-today-bg-color: #6366f133; }
+.fc .fc-toolbar-title { font-size: 1.15rem; }
+.md-body h5, .md-body h6 { font-weight: 600; margin: .6rem 0 .2rem; }
+.md-body h1, .md-body h2, .md-body h3, .md-body h4 { font-weight: 600; margin: .8rem 0 .3rem; }
+.md-body p { margin: .35rem 0; } .md-body ul { list-style: disc; padding-left: 1.3rem; } .md-body ol { list-style: decimal; padding-left: 1.3rem; }
+.md-body code { background: #9ca3af33; padding: 0 .25rem; border-radius: 4px; } .md-body pre { background: #9ca3af22; padding: .6rem; border-radius: 6px; overflow: auto; }
+.md-body a { color: #4f46e5; text-decoration: underline; } .dark .md-body a { color: #a5b4fc; }
+.md-body table { border-collapse: collapse; } .md-body td, .md-body th { border: 1px solid #9ca3af66; padding: .2rem .5rem; }
+mark { background: #fde68a; color: #111; border-radius: 2px; padding: 0 1px; }

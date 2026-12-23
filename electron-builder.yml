@@ -1,0 +1,25 @@
+# Identité figée (docs/ARCHITECTURE.md §13.1) : appId, productName et éditeur ne doivent plus changer après la 1re diffusion.
+appId: fr.monespace.projectdesk
+productName: MON ESPACE
+copyright: MON ESPACE
+directories: { output: dist, buildResources: build }
+files:
+  - out/**
+  - package.json
+  - "!node_modules/better-sqlite3/{deps,src}/**"
+  - "!node_modules/better-sqlite3/prebuilds/{darwin,linux}*"
+  - "!node_modules/better-sqlite3/prebuilds/win32-arm64.node"
+  - "!**/*.map"
+asar: true
+asarUnpack: ["**/*.node"]
+afterPack: ./scripts/after-pack.cjs
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  signtoolOptions:
+    sign: ./scripts/sign.cjs   # crochet unique de signature ; sans effet tant que SIGNING_MODE=none (v1)
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  shortcutName: MON ESPACE

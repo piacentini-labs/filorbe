@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+.dev-data/
+data/
+backups/
+exports/
+logs/
+*.pfx
+*.p12
+electron-builder.signing.yml
+.env
