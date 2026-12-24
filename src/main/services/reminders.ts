@@ -1,5 +1,6 @@
 import type { Db } from '../database/db';
 import { getSetting } from './settings';
+import { dayEndUtc, dayStartUtc } from './notes';
 
 export interface DueNotification { key: string; title: string; body: string; route: string }
 
@@ -40,7 +41,7 @@ export function computeDue(db: Db, now: Date = new Date()): DueNotification[] {
       const open = "deleted_at IS NULL AND status IN ('todo','in_progress','waiting')";
       const overdue = n(`SELECT COUNT(*) c FROM tasks WHERE ${open} AND due_date < ?`, today);
       const dueToday = n(`SELECT COUNT(*) c FROM tasks WHERE ${open} AND due_date = ?`, today);
-      const events = n(`SELECT COUNT(*) c FROM events WHERE deleted_at IS NULL AND ((all_day = 1 AND start_date <= ? AND end_date > ?) OR (all_day = 0 AND substr(start_at,1,10) = ?))`, today, today, today);
+      const events = n(`SELECT COUNT(*) c FROM events WHERE deleted_at IS NULL AND ((all_day = 1 AND start_date <= ? AND end_date > ?) OR (all_day = 0 AND start_at >= ? AND start_at < ?))`, today, today, dayStartUtc(today), dayEndUtc(today));
       if (overdue + dueToday + events > 0) out.push({ key: k, title: 'MON ESPACE — votre journée', body: [overdue && `${overdue} tâche(s) en retard`, dueToday && `${dueToday} à faire aujourd'hui`, events && `${events} événement(s)`].filter(Boolean).join(' · '), route: '/' });
     }
   }

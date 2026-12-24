@@ -5,7 +5,7 @@ Aucune donnée ne quitte l'ordinateur (aucune requête réseau).
 
 ## Lancer
 
-- **Sans installeur (recommandé tant que l'installeur n'est pas signé)** : double-clic sur `Lancer MON ESPACE.cmd`, ou `npm start` après `npm run build`.
+- **Sans installeur (recommandé tant que l'installeur n'est pas signé)** : double-clic sur `Lancer MON ESPACE.bat`, ou `npm start` après `npm run build`.
 - Données : `%APPDATA%\MonEspace\` (base, sauvegardes, exports, journaux). Variable `MONESPACE_DATA_DIR` pour les tests.
 
 ## Développer
@@ -22,3 +22,7 @@ Documentation d'architecture : `docs/` (ARCHITECTURE, DATABASE, IPC_CONTRACTS, S
 ## Windows 11 « Smart App Control »
 
 Si Smart App Control est actif, Windows bloque les exécutables non signés (dont l'installeur de cette version). Utilisez le lanceur ci-dessus, ou signez l'installeur (guide : docs/ARCHITECTURE.md §13.1).
+
+## Auteur
+
+Jessy Piacentini — https://jessy-piacentini.com/

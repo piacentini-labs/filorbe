@@ -32,8 +32,9 @@ function categoryId(db: Db, code: string | null | undefined): string | null {
   return r?.id ?? null;
 }
 
-const dayStartUtc = (d: string) => DateTime.fromISO(d).startOf('day').toUTC().toISO()!;
-const dayEndUtc = (d: string) => DateTime.fromISO(d).plus({ days: 1 }).startOf('day').toUTC().toISO()!;
+/** Bornes UTC d'une journée locale [début, fin[ : à utiliser pour comparer une date locale à un horodatage UTC (journées de 23 h et 25 h comprises). */
+export const dayStartUtc = (d: string) => DateTime.fromISO(d).startOf('day').toUTC().toISO()!;
+export const dayEndUtc = (d: string) => DateTime.fromISO(d).plus({ days: 1 }).startOf('day').toUTC().toISO()!;
 
 export function listNotes(db: Db, q: { projectId?: string | null; kind?: string; category?: string; status?: string; from?: string; to?: string; text?: string; archived?: boolean; cursor?: string; limit?: number }): Page<NoteDto> {
   const where = ['n.deleted_at IS NULL']; const p: unknown[] = [];

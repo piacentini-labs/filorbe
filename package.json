@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "MON ESPACE – Project Desk : centre de pilotage personnel (projets, carnet de bord, tâches, agenda).",
-  "author": "MON ESPACE",
+  "author": "Jessy Piacentini (https://jessy-piacentini.com/)",
   "main": "out/main/index.js",
   "engines": {
     "node": ">=24.0.0"
