@@ -2,8 +2,9 @@
   "name": "mon-espace-project-desk",
   "version": "0.1.0",
   "private": true,
-  "description": "MON ESPACE – Project Desk : centre de pilotage personnel (projets, carnet de bord, tâches, agenda).",
+  "description": "FILORBE – Personal Workspace : centre de pilotage personnel (projets, carnet de bord, tâches, agenda).",
   "author": "Jessy Piacentini (https://jessy-piacentini.com/)",
+  "homepage": "https://jessy-piacentini.com/",
   "main": "out/main/index.js",
   "engines": {
     "node": ">=24.0.0"

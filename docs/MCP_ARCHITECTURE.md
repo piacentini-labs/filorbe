@@ -1,4 +1,4 @@
-# MON ESPACE – Project Desk · Intégration Claude : serveur MCP et export de contexte
+# FILORBE – Personal Workspace · Intégration Claude : serveur MCP et export de contexte
 
 | | |
 |---|---|
@@ -68,13 +68,13 @@ Un serveur MCP HTTP sur `127.0.0.1` est joignable par **tout processus local et 
 
 ### 3.4 Lancement par Claude Code (D02)
 
-`node "C:\Users\<vous>\AppData\Local\Programs\MON ESPACE\resources\mcp\mcp-server.cjs"` — nécessite le **Node.js système** (D02 validé : **version de référence 24.21.0** ; plancher technique ≥ 20, **vérifié au démarrage** du serveur qui, sinon, s'arrête avec un message clair). Le serveur est un unique fichier `.cjs` sans dépendance native. L'assistant d'appairage insère, quand il le détecte, le **chemin absolu** de `node.exe` dans la commande générée, pour ne pas dépendre du `PATH` de l'environnement de Claude Code.
+`node "C:\Users\<vous>\AppData\Local\Programs\FILORBE\resources\mcp\mcp-server.cjs"` — nécessite le **Node.js système** (D02 validé : **version de référence 24.21.0** ; plancher technique ≥ 20, **vérifié au démarrage** du serveur qui, sinon, s'arrête avec un message clair). Le serveur est un unique fichier `.cjs` sans dépendance native. L'assistant d'appairage insère, quand il le détecte, le **chemin absolu** de `node.exe` dans la commande générée, pour ne pas dépendre du `PATH` de l'environnement de Claude Code.
 
 Alternatives écartées : `ELECTRON_RUN_AS_NODE=1 MonEspace.exe …` (impose de **réactiver le fuse `RunAsNode`**, ce qui permet à n'importe quel programme d'exécuter du JavaScript arbitraire sous l'identité de l'application) ; exécutable SEA (possible, plus lourd, repli prévu).
 
 ### 3.5 Application non lancée
 
-L'outil renvoie une erreur MCP (`isError: true`) : *« MON ESPACE n'est pas lancé. Démarrez l'application puis réessayez. En attendant, utilisez le dossier d'export de contexte. »* Le serveur retente la connexion (recul 250 ms → 5 s) sans planter. Le démarrage automatique de l'application par le serveur MCP est **volontairement exclu** (surface d'attaque, effets inattendus).
+L'outil renvoie une erreur MCP (`isError: true`) : *« FILORBE n'est pas lancé. Démarrez l'application puis réessayez. En attendant, utilisez le dossier d'export de contexte. »* Le serveur retente la connexion (recul 250 ms → 5 s) sans planter. Le démarrage automatique de l'application par le serveur MCP est **volontairement exclu** (surface d'attaque, effets inattendus).
 
 ---
 
@@ -85,7 +85,7 @@ L'outil renvoie une erreur MCP (`isError: true`) : *« MON ESPACE n'est pas lanc
 3. L'interface fournit la commande prête à copier (le jeton est passé par variable d'environnement) :
 
 ```bash
-claude mcp add --transport stdio --scope user --env MONESPACE_MCP_TOKEN=<jeton> monespace -- node "C:\Users\<vous>\AppData\Local\Programs\MON ESPACE\resources\mcp\mcp-server.cjs"
+claude mcp add --transport stdio --scope user --env MONESPACE_MCP_TOKEN=<jeton> monespace -- node "C:\Users\<vous>\AppData\Local\Programs\FILORBE\resources\mcp\mcp-server.cjs"
 ```
 
    **Portée `--scope user` obligatoire** : le jeton ne doit jamais se retrouver dans un `.mcp.json` de projet susceptible d'être commité.
@@ -330,7 +330,7 @@ Briefing court (≈ 1 à 2 pages) : objectif du projet, état actuel, derniers j
 
 La documentation fournie avec l'application comprendra : prérequis (Node.js système, référence 24.21, plancher ≥ 20), activation et appairage (§4), vérification (`claude mcp list`, commande `/mcp` dans Claude Code), exemple de règles d'autorisation (autoriser sans demande les outils de lecture `mcp__monespace__list_*`, `get_*`, `search` ; **demander** pour `propose_*`, y compris `propose_task_update`), un extrait de `CLAUDE.md` à placer dans les projets suivis :
 
-> *Contexte et historique du projet : appeler `get_project_context`. En fin de session : appeler `propose_observation` (modifications, problèmes résolus/restants), `propose_task` pour la suite, `propose_task_update` pour clôturer les tâches terminées et `propose_project_update` si le statut change. Ne rien supposer enregistré tant que l'utilisateur n'a pas validé dans MON ESPACE.*
+> *Contexte et historique du projet : appeler `get_project_context`. En fin de session : appeler `propose_observation` (modifications, problèmes résolus/restants), `propose_task` pour la suite, `propose_task_update` pour clôturer les tâches terminées et `propose_project_update` si le statut change. Ne rien supposer enregistré tant que l'utilisateur n'a pas validé dans FILORBE.*
 
 ---
 

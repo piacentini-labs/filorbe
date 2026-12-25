@@ -1,11 +1,11 @@
-# MON ESPACE V1 — Procédure de test utilisateur
+# FILORBE V1 — Procédure de test utilisateur
 
 **But :** vérifier à la main, en une heure environ, que la V1 fait ce qu'elle doit. Chaque test = quelques gestes simples + **résultat attendu**. Cochez ✅ ou ❌ et notez ce qui ne va pas.
 
 **Avant de commencer**
-- Ouvrez l'application par **double-clic sur `Lancer MON ESPACE.bat`** (dossier du projet). Une fenêtre noire apparaît une seconde puis disparaît : c'est normal.
+- Ouvrez l'application par **double-clic sur `Lancer FILORBE.bat`** (dossier du projet). Une fenêtre noire apparaît une seconde puis disparaît : c'est normal.
 - Vos vraies données seront dans `%APPDATA%\MonEspace\`. Pour tester sans risque, vous pouvez faire une sauvegarde d'abord (test F1).
-- La colonne **Auto** indique si ce test est aussi vérifié automatiquement par `Valider MON ESPACE.bat` (rapport : `RAPPORT_VALIDATION_V1.md`). Les tests sans « Auto » sont **uniquement manuels**.
+- La colonne **Auto** indique si ce test est aussi vérifié automatiquement par `Valider FILORBE.bat` (rapport : `RAPPORT_VALIDATION_V1.md`). Les tests sans « Auto » sont **uniquement manuels**.
 
 ---
 
@@ -13,7 +13,7 @@
 
 | # | Étapes | Résultat attendu | Auto | OK ? |
 |---|---|---|---|---|
-| A1 | Double-clic sur `Lancer MON ESPACE.bat` | La fenêtre MON ESPACE s'ouvre en quelques secondes sur le **Tableau de bord** ; menu à gauche, zone centrale, panneau de détails à droite | ✔ | ☐ |
+| A1 | Double-clic sur `Lancer FILORBE.bat` | La fenêtre FILORBE s'ouvre en quelques secondes sur le **Tableau de bord** ; menu à gauche, zone centrale, panneau de détails à droite | ✔ | ☐ |
 | A2 | Fermez l'application (croix) puis relancez-la | Elle se rouvre normalement ; une seule fenêtre | ✔ | ☐ |
 | A3 | Lancez le `.bat` **deux fois de suite** sans fermer | Pas de seconde fenêtre : la première passe au premier plan | | ☐ |
 | A4 | Bouton « masquer le panneau » (icône en haut à droite) | Le panneau de détails disparaît / réapparaît ; l'état est retenu au redémarrage | partiel | ☐ |

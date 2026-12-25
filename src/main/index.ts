@@ -71,7 +71,7 @@ function startBackupScheduler(backups: BackupService): void {
 // ---------- fenêtre ----------
 function createWindow(): void {
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 900, minHeight: 600, show: false, title: 'MON ESPACE – Project Desk',
+    width: 1280, height: 820, minWidth: 900, minHeight: 600, show: false, title: 'FILORBE – Personal Workspace', icon: join(__dirname, '../renderer/filorbe.ico'),
     backgroundColor: '#111827',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -167,7 +167,7 @@ function buildMenu(): void {
 async function main(): Promise<void> {
   if (!app.requestSingleInstanceLock()) { app.quit(); return; }
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.setAppUserModelId('fr.monespace.projectdesk');
+  app.setAppUserModelId('com.jessy-piacentini.filorbe');
   await app.whenReady();
   try { dataDir = resolveDataDir(); } catch (e) { fatal('Dossier de données', (e as Error).message); }
   const dbFile = join(dataDir, 'database', 'monespace.db');
@@ -176,7 +176,7 @@ async function main(): Promise<void> {
   try {
     db = await openDatabase({ file: dbFile, appVersion: app.getVersion(), beforeMigrate: async (d) => { await backups.run('premigration', undefined, d); } });
   } catch (e) {
-    if (e instanceof SchemaTooNewError) fatal('Base trop récente', (e as Error).message + '\nMettez à jour MON ESPACE.');
+    if (e instanceof SchemaTooNewError) fatal('Base trop récente', (e as Error).message + '\nMettez à jour FILORBE.');
     fatal('Base de données', `Impossible d'ouvrir la base : ${(e as Error).message}\nRestaurez une sauvegarde depuis le dossier backups.`);
   }
   if (!indexIsConsistent(db)) { reindexAll(db); log('warn', 'index de recherche reconstruit'); }
@@ -221,4 +221,4 @@ async function main(): Promise<void> {
   log('info', `démarrage v${app.getVersion()}`);
 }
 
-main().catch((e) => { try { log('error', 'démarrage échoué', { m: (e as Error).message }); } catch { /* */ } dialog.showErrorBox('MON ESPACE', String((e as Error).message)); app.exit(1); });
+main().catch((e) => { try { log('error', 'démarrage échoué', { m: (e as Error).message }); } catch { /* */ } dialog.showErrorBox('FILORBE', String((e as Error).message)); app.exit(1); });

@@ -89,7 +89,7 @@ function NewClient({ onClose }: { onClose: () => void }) {
         </div>
       ) : (
         <div className="space-y-3 text-sm">
-          <p className="rounded-md bg-amber-100 p-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200"><b>Ce jeton ne sera plus jamais affiché.</b> Copiez la commande maintenant et collez-la dans un terminal ; MON ESPACE n'en garde que l'empreinte.</p>
+          <p className="rounded-md bg-amber-100 p-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200"><b>Ce jeton ne sera plus jamais affiché.</b> Copiez la commande maintenant et collez-la dans un terminal ; FILORBE n'en garde que l'empreinte.</p>
           <textarea readOnly className={input + ' h-28 font-mono text-xs'} value={res.command} onFocus={(e) => e.currentTarget.select()} />
           <div className="flex justify-between"><Button variant="outline" onClick={() => { void navigator.clipboard.writeText(res.command).then(() => ui.toast('Commande copiée'), () => ui.toast('Copie impossible : sélectionnez le texte')); }}><ClipboardCopy size={14} />Copier la commande</Button><Button onClick={onClose}>J'ai copié la commande</Button></div>
           <p className="text-xs text-slate-500">Node.js doit être installé (version 20 ou plus). L'option « --scope user » garde le jeton hors des fichiers de vos projets.</p>

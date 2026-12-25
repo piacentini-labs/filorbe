@@ -42,7 +42,7 @@ export function computeDue(db: Db, now: Date = new Date()): DueNotification[] {
       const overdue = n(`SELECT COUNT(*) c FROM tasks WHERE ${open} AND due_date < ?`, today);
       const dueToday = n(`SELECT COUNT(*) c FROM tasks WHERE ${open} AND due_date = ?`, today);
       const events = n(`SELECT COUNT(*) c FROM events WHERE deleted_at IS NULL AND ((all_day = 1 AND start_date <= ? AND end_date > ?) OR (all_day = 0 AND start_at >= ? AND start_at < ?))`, today, today, dayStartUtc(today), dayEndUtc(today));
-      if (overdue + dueToday + events > 0) out.push({ key: k, title: 'MON ESPACE — votre journée', body: [overdue && `${overdue} tâche(s) en retard`, dueToday && `${dueToday} à faire aujourd'hui`, events && `${events} événement(s)`].filter(Boolean).join(' · '), route: '/' });
+      if (overdue + dueToday + events > 0) out.push({ key: k, title: 'FILORBE — votre journée', body: [overdue && `${overdue} tâche(s) en retard`, dueToday && `${dueToday} à faire aujourd'hui`, events && `${events} événement(s)`].filter(Boolean).join(' · '), route: '/' });
     }
   }
   return out;

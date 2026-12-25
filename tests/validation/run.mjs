@@ -1,5 +1,5 @@
-// Validation fonctionnelle automatique de MON ESPACE V1 : pilote l'application RÉELLE (Electron) par le protocole de débogage.
-// Usage : node tests/validation/run.mjs   (ou « Valider MON ESPACE.bat »). Données jetables : le vrai %APPDATA% n'est jamais touché.
+// Validation fonctionnelle automatique de FILORBE V1 : pilote l'application RÉELLE (Electron) par le protocole de débogage.
+// Usage : node tests/validation/run.mjs   (ou « Valider FILORBE.bat »). Données jetables : le vrai %APPDATA% n'est jamais touché.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, existsSync, readdirSync, writeFileSync, readFileSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,7 +10,7 @@ const ROOT = resolve(process.argv[2] ?? '.');
 const require = createRequire(join(ROOT, 'package.json'));
 const Database = require('better-sqlite3');
 const EXE = join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
-const BAT = join(ROOT, 'Lancer MON ESPACE.bat');
+const BAT = join(ROOT, 'Lancer FILORBE.bat');
 const REPORT = join(ROOT, 'RAPPORT_VALIDATION_V1.md');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; let section = '';
@@ -18,14 +18,14 @@ const sec = (s) => { section = s; console.log(`\n== ${s}`); };
 const check = (name, cond, detail = '') => { results.push({ section, name, ok: !!cond, detail: String(detail ?? '') }); console.log(`${cond ? 'OK ' : 'KO '} ${name}${!cond && detail ? ' | ' + String(detail).slice(0, 300) : ''}`); return !!cond; };
 const guard = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (exécution)', false, e.message); } };
 
-if (!existsSync(EXE) || !existsSync(join(ROOT, 'out', 'main', 'index.js'))) { console.error('Application non construite : lancez « npm run build » (ou Valider MON ESPACE.bat).'); process.exit(2); }
+if (!existsSync(EXE) || !existsSync(join(ROOT, 'out', 'main', 'index.js'))) { console.error('Application non construite : lancez « npm run build » (ou Valider FILORBE.bat).'); process.exit(2); }
 
 // ---------- pilotage ----------
 let nextPort = 9400;
 async function launch({ dataDir, via = 'direct', env = {} }) {
   const port = nextPort++;
   const penv = { ...process.env, MONESPACE_DATA_DIR: dataDir, ...env };
-  const udd = `--user-data-dir=${join(base, 'electron-profile')}`; // profil Electron séparé : cohabite avec une session MON ESPACE déjà ouverte (verrou d'instance unique)
+  const udd = `--user-data-dir=${join(base, 'electron-profile')}`; // profil Electron séparé : cohabite avec une session FILORBE déjà ouverte (verrou d'instance unique)
   let child;
   if (via === 'bat') { child = spawn('cmd.exe', ['/d', '/c', `""${BAT}" --remote-debugging-port=${port} "${udd}""`], { env: penv, stdio: 'ignore', cwd: ROOT, windowsVerbatimArguments: true }); }
   else child = spawn(EXE, [ROOT, `--remote-debugging-port=${port}`, udd], { env: penv, stdio: 'ignore' });
@@ -34,7 +34,7 @@ async function launch({ dataDir, via = 'direct', env = {} }) {
 async function attach(port, child) {
   let target;
   for (let i = 0; i < 80 && !target; i++) { await sleep(500); try { const l = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); target = l.find((t) => t.type === 'page' && t.url.startsWith('app://')); } catch { /* attente */ } }
-  if (!target) throw new Error('fenêtre MON ESPACE introuvable (port ' + port + ')');
+  if (!target) throw new Error('fenêtre FILORBE introuvable (port ' + port + ')');
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let id = 0; const pending = new Map();
@@ -128,7 +128,7 @@ try {
   await guard('démarrage', async () => {
     app = await launch({ dataDir: D });
     const txt = await app.text();
-    check('l\'application démarre et affiche le tableau de bord', txt.includes('Tableau de bord') && txt.includes('MON ESPACE'));
+    check('l\'application démarre et affiche le tableau de bord', txt.includes('Tableau de bord') && txt.includes('FILORBE'));
     check('dossiers de données créés (database, backups, exports, logs)', ['database', 'backups', 'exports', 'logs'].every((d) => existsSync(join(D, d))));
     check('thème par défaut suit le système (classe dark cohérente)', typeof (await app.ev(`document.documentElement.classList.contains('dark')`)) === 'boolean');
   });
@@ -382,19 +382,19 @@ try {
   });
 
   // ---------- 6. Lanceur .bat ----------
-  sec('6. Lancement depuis « Lancer MON ESPACE.bat »');
+  sec('6. Lancement depuis « Lancer FILORBE.bat »');
   await guard('lanceur', async () => {
     await app.closeGracefully();
     const D2 = join(base, 'data-bat');
     const viaBat = await launch({ dataDir: D2, via: 'bat' });
-    check('le lanceur .bat ouvre MON ESPACE (fenêtre et interface chargées)', (await viaBat.text()).includes('Tableau de bord'));
+    check('le lanceur .bat ouvre FILORBE (fenêtre et interface chargées)', (await viaBat.text()).includes('Tableau de bord'));
     check('le lanceur fonctionne depuis le dossier du projet (chemin avec espaces et tiret long)', ROOT.includes(' '));
     const created = await viaBat.api('projects', 'create', { name: 'Via le lanceur' });
     await viaBat.closeGracefully();
     const again = await launch({ dataDir: D2, via: 'bat' });
     check('données saisies via le lanceur conservées après fermeture/relance', (await again.api('projects', 'list', {})).items.some((p) => p.id === created.id));
     await again.closeGracefully();
-    check('les fichiers du lanceur existent (.bat de lancement et de validation)', existsSync(BAT) && existsSync(join(ROOT, 'Valider MON ESPACE.bat')));
+    check('les fichiers du lanceur existent (.bat de lancement et de validation)', existsSync(BAT) && existsSync(join(ROOT, 'Valider FILORBE.bat')));
   });
 
   // ---------- 7. Sécurité observable ----------
@@ -738,7 +738,7 @@ try {
 const ok = results.filter((r) => r.ok); const ko = results.filter((r) => !r.ok);
 const secs = [...new Set(results.map((r) => r.section))];
 const lines = [
-  '# Rapport de validation automatique — MON ESPACE V1', '',
+  '# Rapport de validation automatique — FILORBE V1', '',
   `Date : ${new Date().toLocaleString('fr-FR')} · Durée : ${Math.round((Date.now() - t0) / 1000)} s · Application réelle (Electron), données jetables (le vrai dossier de données n'est pas touché).`, '',
   `**Résultat : ${ok.length} réussis · ${ko.length} échoués · ${results.length} contrôles**`, '',
 ];

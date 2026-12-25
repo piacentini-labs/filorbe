@@ -11,7 +11,7 @@ if (mode !== 'none') {
   args.push('--config', 'electron-builder.yml', '--config', 'electron-builder.signing.yml');
 }
 run('npx', args);
-const exe = 'dist/win-unpacked/MON ESPACE.exe';
+const exe = 'dist/win-unpacked/FILORBE.exe';
 run('node', ['scripts/verify-fuses.cjs', exe]);
 const setup = readdirSync('dist').find((f) => /Setup.*\.exe$/.test(f));
 if (!setup) { console.error('installeur introuvable'); process.exit(1); }

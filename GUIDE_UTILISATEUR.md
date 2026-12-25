@@ -1,13 +1,13 @@
-# MON ESPACE – Project Desk · Guide d'utilisation
+# FILORBE – Personal Workspace · Guide d'utilisation
 
 ## Lancer l'application
-Double-cliquez sur **`Lancer MON ESPACE.bat`** (à la racine du dossier du projet). Aucune installation, aucun terminal.
+Double-cliquez sur **`Lancer FILORBE.bat`** (à la racine du dossier du projet). Aucune installation, aucun terminal.
 En bas à gauche de la fenêtre : **« Version compilée le … »** — c'est la preuve de la version qui tourne.
 
 Si une erreur s'affiche au démarrage, elle indique la cause (dossier de données inaccessible, base trop récente…). Vos données ne sont jamais supprimées automatiquement.
 
 ## Où sont mes données ?
-`%APPDATA%\MonEspace\` (bouton **Paramètres → Ouvrir le dossier de données**) :
+`%APPDATA%\MonEspace\` (dossier conservé sous l'ancien nom du logiciel, MON ESPACE, pour retrouver vos données ; bouton **Paramètres → Ouvrir le dossier de données**) :
 `database\` (la base), `attachments\` (pièces jointes), `backups\` (sauvegardes), `exports\`, `logs\`, `config\`.
 
 ## Organiser les projets
@@ -21,7 +21,7 @@ Si une erreur s'affiche au démarrage, elle indique la cause (dossier de donnée
 Le sélecteur en haut à gauche filtre toutes les rubriques (jamais les données). « Tous les projets » et « Sans projet (À trier) » sont distincts. Les Archives ont leur propre filtre.
 
 ## Pièces jointes
-Sur un projet, une observation, une tâche ou un événement : **« Ajouter un fichier »**. Images, PDF, Word/Excel/PowerPoint, textes, journaux, ZIP… (100 Mo max). Les fichiers sont **copiés** dans MON ESPACE ; le bouclier vérifie l'intégrité (SHA-256). Les exécutables et scripts sont refusés ; les archives ne sont jamais ouvertes automatiquement. Supprimer = corbeille (restaurable).
+Sur un projet, une observation, une tâche ou un événement : **« Ajouter un fichier »**. Images, PDF, Word/Excel/PowerPoint, textes, journaux, ZIP… (100 Mo max). Les fichiers sont **copiés** dans FILORBE ; le bouclier vérifie l'intégrité (SHA-256). Les exécutables et scripts sont refusés ; les archives ne sont jamais ouvertes automatiquement. Supprimer = corbeille (restaurable).
 
 ## Assistant IA (Claude Code)
 **Assistant IA** → cochez « Autoriser l'accès MCP » → **« Connecter Claude Code »** → copiez la commande affichée (le jeton n'est montré qu'une fois) et collez-la dans un terminal. Node.js 20+ est requis.
@@ -41,7 +41,7 @@ Sur un projet, une observation, une tâche ou un événement : **« Ajouter un f
 - **Export portable** : Paramètres → Exports (JSON complet avec pièces jointes, ou Markdown pour Claude Code).
 
 ## Mettre à jour l'application
-1. Fermez MON ESPACE. 2. **Sauvegardez** (ou vérifiez qu'une sauvegarde récente existe). 3. Remplacez le contenu du dossier du projet par la nouvelle version **en gardant l'ancien dossier** jusqu'à vérification. 4. Relancez avec le `.bat` et contrôlez la date « Version compilée ». Si la base doit être migrée, une sauvegarde « avant migration » est créée automatiquement. Une base plus récente que l'application est refusée (aucune perte).
+1. Fermez FILORBE. 2. **Sauvegardez** (ou vérifiez qu'une sauvegarde récente existe). 3. Remplacez le contenu du dossier du projet par la nouvelle version **en gardant l'ancien dossier** jusqu'à vérification. 4. Relancez avec le `.bat` et contrôlez la date « Version compilée ». Si la base doit être migrée, une sauvegarde « avant migration » est créée automatiquement. Une base plus récente que l'application est refusée (aucune perte).
 
 ## Raccourcis
 `Ctrl+N` capture rapide · `Ctrl+K` recherche.

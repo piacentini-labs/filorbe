@@ -73,9 +73,9 @@ export function SettingsPage() {
             les tâches avec heure d'échéance et les événements.</label>
           <label className="flex flex-wrap items-center gap-2"><input type="checkbox" checked={s['reminders.digest'] !== false} onChange={(e) => ui.setSetting('reminders.digest', e.target.checked)} />Résumé de la journée (tâches en retard, du jour, événements) à
             <input type="time" className={input + ' w-28'} aria-label="Heure du résumé" value={String(s['reminders.digestTime'] ?? '09:00')} onChange={(e) => e.target.value && ui.setSetting('reminders.digestTime', e.target.value)} /></label>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={s['app.autoStart'] === true} onChange={(e) => ui.setSetting('app.autoStart', e.target.checked)} />Lancer MON ESPACE au démarrage de Windows <span className="text-xs text-slate-500">(facultatif, désactivé par défaut)</span></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={s['app.autoStart'] === true} onChange={(e) => ui.setSetting('app.autoStart', e.target.checked)} />Lancer FILORBE au démarrage de Windows <span className="text-xs text-slate-500">(facultatif, désactivé par défaut)</span></label>
           <Button variant="outline" onClick={() => api.reminders.test().then((r) => ui.toast(r.shown ? 'Notification envoyée' : 'Notifications indisponibles sur ce poste'))}>Tester une notification</Button>
-          <p className="text-xs text-slate-500">Les rappels fonctionnent tant que MON ESPACE est ouvert (fenêtre réduite comprise). Chaque rappel n'est émis qu'une fois.</p>
+          <p className="text-xs text-slate-500">Les rappels fonctionnent tant que FILORBE est ouvert (fenêtre réduite comprise). Chaque rappel n'est émis qu'une fois.</p>
         </div>
       </Section>
       <Section title="Sauvegardes">

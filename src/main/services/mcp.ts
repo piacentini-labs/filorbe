@@ -39,7 +39,7 @@ export function revokeClient(db: Db, ctx: Ctx, id: string): void {
 }
 /** Authentification du pont : comparaison en temps constant du hachage. */
 export function authenticate(db: Db, token: string): McpClient {
-  if (!getSetting(db, 'mcp.enabled')) throw new AppError('FORBIDDEN', "L'accès MCP est désactivé dans MON ESPACE (Assistant IA).");
+  if (!getSetting(db, 'mcp.enabled')) throw new AppError('FORBIDDEN', "L'accès MCP est désactivé dans FILORBE (Assistant IA).");
   const h = Buffer.from(sha(String(token ?? '')), 'hex');
   for (const r of db.prepare('SELECT id, label, scopes, token_hash, expires_at, revoked_at FROM mcp_clients').all() as any[]) {
     if (timingSafeEqual(h, Buffer.from(r.token_hash, 'hex'))) {

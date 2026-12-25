@@ -64,7 +64,7 @@ export class McpBridge {
             // révocation ou interrupteur coupé = effet immédiat, vérifié à chaque appel
             const live = db.prepare('SELECT revoked_at FROM mcp_clients WHERE id = ?').get(client.id) as { revoked_at: string | null } | undefined;
             if (!live || live.revoked_at) { logCall(db, client, tool, msg.params, 'denied', 'FORBIDDEN', 0); fail('FORBIDDEN', 'Client MCP révoqué.'); sock.destroy(); continue; }
-            if (!(db.prepare("SELECT value FROM settings WHERE key = 'mcp.enabled'").get() as { value: string } | undefined)?.value?.includes('true')) { logCall(db, client, tool, msg.params, 'denied', 'DISABLED', 0); fail('DISABLED', "L'accès MCP est désactivé dans MON ESPACE."); sock.destroy(); continue; }
+            if (!(db.prepare("SELECT value FROM settings WHERE key = 'mcp.enabled'").get() as { value: string } | undefined)?.value?.includes('true')) { logCall(db, client, tool, msg.params, 'denied', 'DISABLED', 0); fail('DISABLED', "L'accès MCP est désactivé dans FILORBE."); sock.destroy(); continue; }
             let data: unknown;
             if ((READ_TOOLS as string[]).includes(tool)) data = readTool(db, client, tool, msg.params);
             else if (PROPOSE_TOOLS.includes(tool)) { data = proposeTool(db, client, tool, msg.params); this.onProposal(); }

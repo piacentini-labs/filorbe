@@ -40,16 +40,16 @@ export function exportProject(db: Db, ctx: Ctx, exportsDir: string, o: ExportOpt
     'PROBLEMES.md': `# Problèmes — ${p.name}\n\n## Ouverts\n${problems.filter((n) => n.status === 'open').map(noteMd).join('\n') || '—'}\n\n## Résolus\n${problems.filter((n) => n.status === 'resolved').map(noteMd).join('\n') || '—'}\n`,
     'TACHES.md': `# Tâches — ${p.name}\n\n## Ouvertes\n${openTasks.map(taskLine).join('\n') || '—'}\n${o.scope === 'open_tasks' ? '' : `\n## Terminées\n${doneTasks.map(taskLine).join('\n') || '—'}\n`}`,
     'DECISIONS.md': `# Décisions — ${p.name}\n\n${decisions.map(noteMd).join('\n') || '—'}\n`,
-    'CONTEXTE_CLAUDE.md': `# Contexte pour Claude — ${p.name}\n\nObjectif : ${p.description || '(à compléter)'}\nÉtat : ${p.status}, avancement ${p.progress ?? '—'}.\nProblèmes ouverts : ${problems.filter((n) => n.status === 'open').length}. Tâches ouvertes : ${openTasks.length}.\n\n## Consignes de restitution\nÀ la fin du travail, rédige : modifications réalisées, problèmes résolus, problèmes restants, tâches à créer, statut proposé du projet. L'utilisateur les reportera dans MON ESPACE.\n`,
+    'CONTEXTE_CLAUDE.md': `# Contexte pour Claude — ${p.name}\n\nObjectif : ${p.description || '(à compléter)'}\nÉtat : ${p.status}, avancement ${p.progress ?? '—'}.\nProblèmes ouverts : ${problems.filter((n) => n.status === 'open').length}. Tâches ouvertes : ${openTasks.length}.\n\n## Consignes de restitution\nÀ la fin du travail, rédige : modifications réalisées, problèmes résolus, problèmes restants, tâches à créer, statut proposé du projet. L'utilisateur les reportera dans FILORBE.\n`,
   };
-  files['README.md'] = `# Export MON ESPACE — ${p.name}\n\nGénéré le ${now} (périmètre : ${o.scope}${o.scope === 'period' ? ` ${o.from} → ${o.to}` : ''}).\n\nFichiers : ${Object.keys(files).join(', ')}, manifest.json.\nLes identifiants d'observations sont en commentaires HTML (\`<!-- id: … -->\`).\n`;
+  files['README.md'] = `# Export FILORBE — ${p.name}\n\nGénéré le ${now} (périmètre : ${o.scope}${o.scope === 'period' ? ` ${o.from} → ${o.to}` : ''}).\n\nFichiers : ${Object.keys(files).join(', ')}, manifest.json.\nLes identifiants d'observations sont en commentaires HTML (\`<!-- id: … -->\`).\n`;
 
   const dir = `EXPORT_${asciiUpper(p.name)}`;
   const target = join(exportsDir, dir);
   mkdirSync(exportsDir, { recursive: true });
-  if (existsSync(target) && !existsSync(join(target, 'manifest.json'))) throw new AppError('PRECONDITION', `Le dossier ${dir} existe déjà et n'a pas été produit par MON ESPACE : export refusé.`);
+  if (existsSync(target) && !existsSync(join(target, 'manifest.json'))) throw new AppError('PRECONDITION', `Le dossier ${dir} existe déjà et n'a pas été produit par FILORBE : export refusé.`);
   const tmp = mkdtempSync(join(exportsDir, '.tmp-export-'));
-  const manifest = { app: 'MON ESPACE', generatedAt: new Date().toISOString(), scope: o.scope, files: {} as Record<string, string> };
+  const manifest = { app: 'FILORBE', generatedAt: new Date().toISOString(), scope: o.scope, files: {} as Record<string, string> };
   for (const [name, content] of Object.entries(files)) {
     writeFileSync(join(tmp, name), content.replace(/\r\n/g, '\n'), 'utf8');
     manifest.files[name] = createHash('sha256').update(content).digest('hex');
@@ -114,12 +114,12 @@ export function exportBundle(db: Db, ctx: Ctx, exportsDir: string, attachmentsRo
         };
       });
       const inbox = { notes: allNotes(db, null), tasks: listTasks(db, { view: 'all', projectId: null }).items };
-      const json = JSON.stringify({ format: 'monespace-export', formatVersion: 1, app: 'MON ESPACE', generatedAt: new Date().toISOString(), folders, projects, inbox }, null, 2);
+      const json = JSON.stringify({ format: 'monespace-export', formatVersion: 1, app: 'FILORBE', generatedAt: new Date().toISOString(), folders, projects, inbox }, null, 2);
       writeFileSync(join(tmp, 'export.json'), json, 'utf8'); files.push('export.json');
-      writeFileSync(join(tmp, 'README.md'), `# Export MON ESPACE (JSON)\n\nGénéré le ${DateTime.now().toFormat('yyyy-MM-dd HH:mm')} — ${projects.length} projet(s).\n\n- export.json : toutes les données (dossiers, projets, observations, tâches, événements, historique, références de pièces jointes).\n- DOCUMENTS/ : copies des pièces jointes${o.withFiles ? '' : ' (non incluses dans cet export)'}.\n- manifest.json : empreintes SHA-256 pour vérifier que rien n'a été altéré.\n\nLa corbeille n'est jamais exportée.\n`, 'utf8'); files.push('README.md');
+      writeFileSync(join(tmp, 'README.md'), `# Export FILORBE (JSON)\n\nGénéré le ${DateTime.now().toFormat('yyyy-MM-dd HH:mm')} — ${projects.length} projet(s).\n\n- export.json : toutes les données (dossiers, projets, observations, tâches, événements, historique, références de pièces jointes).\n- DOCUMENTS/ : copies des pièces jointes${o.withFiles ? '' : ' (non incluses dans cet export)'}.\n- manifest.json : empreintes SHA-256 pour vérifier que rien n'a été altéré.\n\nLa corbeille n'est jamais exportée.\n`, 'utf8'); files.push('README.md');
       if (copied.size) files.push(...[...copied]);
     }
-    const manifest: Record<string, unknown> = { app: 'MON ESPACE', generatedAt: new Date().toISOString(), format: o.format, projects: ids.length, files: {} as Record<string, string> };
+    const manifest: Record<string, unknown> = { app: 'FILORBE', generatedAt: new Date().toISOString(), format: o.format, projects: ids.length, files: {} as Record<string, string> };
     for (const f of files) { const fp = join(tmp, f); if (existsSync(fp)) (manifest.files as Record<string, string>)[f] = createHash('sha256').update(readFileSync(fp)).digest('hex'); }
     writeFileSync(join(tmp, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8'); files.push('manifest.json');
     if (existsSync(target)) throw new AppError('CONFLICT', 'Un export du même instant existe déjà : réessayez dans une seconde.');

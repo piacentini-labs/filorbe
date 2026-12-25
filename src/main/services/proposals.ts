@@ -63,7 +63,7 @@ export function proposeTool(db: Db, c: McpClient, tool: string, raw: any): { pro
       .run(id, c.id, c.label, idempotencyKey ?? null, op, op.startsWith('task.u') ? 'task' : op.startsWith('project') ? 'project' : null, targetId, projectId ?? null, tv, JSON.stringify(payload), (rationale as string | undefined) ?? null, new Date(Date.now() + 30 * 864e5).toISOString());
     logActivity(db, { actor: 'ai', requestId: c.id }, { action: 'proposal.created', entityType: 'proposal', entityId: id, projectId: projectId ?? null, summary: `Proposition de « ${c.label} » : ${LABEL[op]}` });
   })();
-  return { proposalId: id, status: 'pending', message: "Proposition enregistrée. Elle sera appliquée seulement après validation de l'utilisateur dans MON ESPACE." };
+  return { proposalId: id, status: 'pending', message: "Proposition enregistrée. Elle sera appliquée seulement après validation de l'utilisateur dans FILORBE." };
 }
 
 export const LABEL: Record<Operation, string> = { 'note.create': 'nouvelle observation', 'task.create': 'nouvelle tâche', 'task.update': 'modification de tâche', 'project.update': 'modification de projet', 'event.create': 'nouvel événement' };

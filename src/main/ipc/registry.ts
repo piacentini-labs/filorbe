@@ -47,7 +47,7 @@ export function buildHandlers(d: Deps): Record<Channel, Handler> {
     'app:open-external': (i) => d.platform.openExternal(i.url),
     'settings:get-all': () => getAllSettings(db()),
     'settings:set': (i) => { setSetting(db(), i.key, i.value); d.platform.settingChanged(i.key, i.value); },
-    'reminders:test': () => ({ shown: d.platform.notify('MON ESPACE', 'Les notifications Windows fonctionnent.', '/settings') }),
+    'reminders:test': () => ({ shown: d.platform.notify('FILORBE', 'Les notifications Windows fonctionnent.', '/settings') }),
 
     'projects:list': (i) => projects.listProjects(db(), i),
     'projects:get': (i) => projects.getProject(db(), i.id),

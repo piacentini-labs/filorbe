@@ -35,7 +35,7 @@ export function Attachments({ ownerType, ownerId }: { ownerType: Owner; ownerId:
     <div className="space-y-2" data-attachments={ownerType}>
       <div className="flex items-center gap-2"><h3 className="flex items-center gap-1.5 text-sm font-semibold"><Paperclip size={14} />Pièces jointes{q.data?.length ? ` (${q.data.length})` : ''}</h3>
         <Button variant="outline" className="ml-auto" onClick={() => add.mutate(undefined as never)} disabled={add.isPending}><Plus size={13} />Ajouter un fichier</Button></div>
-      {q.data?.length ? <ul className="space-y-1.5">{q.data.map((a) => <Row key={a.id} a={a} />)}</ul> : <p className="text-xs text-slate-500">Aucune pièce jointe. Images, PDF, documents Office, textes et journaux (100 Mo max) sont copiés dans MON ESPACE.</p>}
+      {q.data?.length ? <ul className="space-y-1.5">{q.data.map((a) => <Row key={a.id} a={a} />)}</ul> : <p className="text-xs text-slate-500">Aucune pièce jointe. Images, PDF, documents Office, textes et journaux (100 Mo max) sont copiés dans FILORBE.</p>}
       {q.data?.some((a) => a.missing) && <p className="flex items-center gap-1 text-xs text-red-600"><FolderOpen size={12} />Un fichier est introuvable : restaurez une sauvegarde ou rajoutez-le.</p>}
     </div>
   );

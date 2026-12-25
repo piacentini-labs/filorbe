@@ -1,4 +1,4 @@
-# MON ESPACE – Project Desk · Stratégie de sécurité
+# FILORBE – Personal Workspace · Stratégie de sécurité
 
 | | |
 |---|---|
@@ -281,7 +281,7 @@ Un clic sur un lien est intercepté (`preventDefault`) et transmis à `app:open-
 
 Ces contraintes sont **documentées pour décider en connaissance de cause** ; elles ne gênent en rien l'application tant que Google n'est pas activé. Elles reflètent la situation connue au 12/11/2026 et seront **re-vérifiées dans la documentation Google à l'ouverture de la phase 6**.
 
-| # | Contrainte | Conséquence pour MON ESPACE |
+| # | Contrainte | Conséquence pour FILORBE |
 |---|---|---|
 | 1 | **Un projet Google Cloud personnel est indispensable** : activer l'API Google Calendar, configurer l'écran de consentement, créer un identifiant OAuth de type *application de bureau*. | L'application ne livre **aucun** identifiant client ni secret partagé. Un guide pas à pas (avec captures) est livré en phase 6. |
 | 2 | **Mode de publication « Test »** : les jetons d'actualisation expirent au bout de **7 jours** (portées au-delà du profil de base) et seuls des utilisateurs de test déclarés peuvent se connecter. | Inadapté à un usage durable : reconnexion hebdomadaire (`auth_required`). Voir R07. |

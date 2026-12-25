@@ -58,7 +58,7 @@ function Shell() {
   return (
     <div className="flex h-screen overflow-hidden">
       <nav aria-label="Navigation principale" style={{ width }} className="flex shrink-0 flex-col border-r border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 px-2 text-lg font-bold tracking-tight">MON ESPACE<div className="text-xs font-normal text-slate-500">Project Desk</div></div>
+        <div className="mb-4 flex items-center gap-2 px-2 text-lg font-bold leading-tight tracking-tight"><img src="./filorbe.png" alt="" className="h-11 w-11 shrink-0" /><div>FILORBE<div className="text-xs font-normal text-slate-500">Personal Workspace</div></div></div>
         <ProjectSwitcher />
         <Button className="mb-3 w-full justify-center" onClick={() => ui.openCapture()}><Zap size={16} />Capture rapide<span className="ml-1 text-xs opacity-70">Ctrl+N</span></Button>
         <ul className="space-y-0.5">

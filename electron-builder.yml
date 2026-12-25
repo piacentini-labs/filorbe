@@ -1,7 +1,7 @@
 # Identité figée (docs/ARCHITECTURE.md §13.1) : appId, productName et éditeur ne doivent plus changer après la 1re diffusion.
-appId: fr.monespace.projectdesk
-productName: MON ESPACE
-copyright: MON ESPACE
+appId: com.jessy-piacentini.filorbe
+productName: FILORBE
+copyright: © 2026 Jessy Piacentini
 directories: { output: dist, buildResources: build }
 files:
   - out/**
@@ -14,6 +14,7 @@ asar: true
 asarUnpack: ["**/*.node"]
 afterPack: ./scripts/after-pack.cjs
 win:
+  icon: src/renderer/public/filorbe.ico
   target: [{ target: nsis, arch: [x64] }]
   signtoolOptions:
     sign: ./scripts/sign.cjs   # crochet unique de signature ; sans effet tant que SIGNING_MODE=none (v1)
@@ -22,4 +23,4 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   deleteAppDataOnUninstall: false
-  shortcutName: MON ESPACE
+  shortcutName: FILORBE

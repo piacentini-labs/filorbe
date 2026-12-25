@@ -1,4 +1,4 @@
-# MON ESPACE – Project Desk · Architecture technique
+# FILORBE – Personal Workspace · Architecture technique
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@ Convention de références : **§CdC x.y** = section du cahier des charges · **
 
 ## 1. Synthèse et principes directeurs
 
-MON ESPACE est une application Windows 11 **mono-utilisateur, locale, hors-ligne par défaut**. Elle gère des projets, un carnet de bord, des tâches et un agenda, et s'ouvre à Claude Code de deux façons : export de fichiers (méthode A) et serveur MCP (méthode B).
+FILORBE est une application Windows 11 **mono-utilisateur, locale, hors-ligne par défaut**. Elle gère des projets, un carnet de bord, des tâches et un agenda, et s'ouvre à Claude Code de deux façons : export de fichiers (méthode A) et serveur MCP (méthode B).
 
 Sept principes structurent toute l'architecture :
 
