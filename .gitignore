@@ -10,3 +10,15 @@ logs/
 *.p12
 electron-builder.signing.yml
 .env
+release/
+attachments/
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+*.pem
+*.key
