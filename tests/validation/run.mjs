@@ -587,7 +587,7 @@ try {
     check('déplacer un dossier vers le bas change l\'ordre', fl.map((f) => f.name).join('|') === 'DOSSIER BETA|DOSSIER ALPHA');
     // replier : mémorisé après redémarrage
     await app.click('[aria-label="Replier le dossier DOSSIER ALPHA"]'); await sleep(800);
-    check('dossier replié : ses projets ne sont plus affichés', !(await app.ev(`document.querySelector('[data-folder="DOSSIER ALPHA"]').innerText.includes(DEMO.projetDeveloppement)`)));
+    check('dossier replié : ses projets ne sont plus affichés', !(await app.ev(`document.querySelector('[data-folder="DOSSIER ALPHA"]').innerText.includes(${JSON.stringify(DEMO.projetDeveloppement)})`)));
     await app.closeGracefully(); app = await launch({ dataDir: D });
     check('l\'état replié est mémorisé après redémarrage', (await app.api('folders', 'list')).find((f) => f.name === 'DOSSIER ALPHA').collapsed === true);
     await app.go('#/projects'); await sleep(900);
