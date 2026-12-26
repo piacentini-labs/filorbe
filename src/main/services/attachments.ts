@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync, statSync, readSync, openSync, closeSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, readSync, openSync, closeSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, sep } from 'node:path';
 import type { Db } from '../database/db';
 import type { AttachmentDto } from '@shared/dto';
 import { AppError, notFound } from '../errors';
 import { logActivity } from './activity';
-import { type Ctx, newId } from './util';
+import { type Ctx, isBlobPath, newId } from './util';
 
 export const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024; // D12 : 100 Mo
 export type OwnerType = 'project' | 'note' | 'task' | 'event';
@@ -47,6 +47,17 @@ export function safeFileName(name: string): string {
   return n.slice(0, 200) || 'fichier';
 }
 
+/**
+ * Reporte la marque « fichier venu d'Internet » de Windows (flux Zone.Identifier) sur la copie : sans elle, Office ouvrirait
+ * un document téléchargé sans son mode protégé. Seul le numéro de zone est repris, jamais l'adresse d'origine.
+ */
+function keepWebMark(src: string, dest: string): void {
+  try {
+    const zone = /^ZoneId=([34])\s*$/m.exec(readFileSync(`${src}:Zone.Identifier`, 'utf8'))?.[1];
+    if (zone) writeFileSync(`${dest}:Zone.Identifier`, `[ZoneTransfer]\r\nZoneId=${zone}\r\n`);
+  } catch { /* aucune marque, ou système de fichiers sans flux alternatifs */ }
+}
+
 const toDto = (r: any, root: string): AttachmentDto => ({
   id: r.id, ownerType: r.project_id ? 'project' : r.note_id ? 'note' : r.task_id ? 'task' : 'event', ownerId: r.project_id ?? r.note_id ?? r.task_id ?? r.event_id,
   fileName: r.file_name, mimeType: r.mime_type, sizeBytes: r.size_bytes, sha256: r.sha256, addedAt: r.added_at, missing: r.missing_at !== null || !existsSync(join(root, r.stored_path)),
@@ -61,7 +72,7 @@ export class AttachmentService {
   }
 
   private blobPath(storedPath: string): string {
-    if (storedPath.includes('..') || storedPath.startsWith('/') || storedPath.includes('\\') || /^[A-Za-z]:/.test(storedPath)) throw new AppError('FORBIDDEN', 'Chemin de pièce jointe invalide.');
+    if (!isBlobPath(storedPath)) throw new AppError('FORBIDDEN', 'Chemin de pièce jointe invalide.');
     const full = join(this.root, storedPath);
     if (!(full + sep).startsWith(this.root + sep)) throw new AppError('FORBIDDEN', 'Chemin de pièce jointe invalide.');
     return full;
@@ -94,6 +105,7 @@ export class AttachmentService {
       const stored = `${sha.slice(0, 2)}/${sha}.${ext}`; const dest = this.blobPath(stored);
       if (existsSync(dest) && statSync(dest).size === size) rmSync(tmp, { force: true }); // même contenu déjà stocké : réutilisé
       else { mkdirSync(join(this.root, sha.slice(0, 2)), { recursive: true }); renameSync(tmp, dest); }
+      keepWebMark(real, dest);
       const id = newId(); const col = OWNER_COL[owner.type];
       this.db.transaction(() => {
         this.db.prepare(`INSERT INTO attachments (id, ${col}, file_name, stored_path, mime_type, size_bytes, sha256) VALUES (?,?,?,?,?,?,?)`).run(id, owner.id, name, stored, TYPES[ext], size, sha);

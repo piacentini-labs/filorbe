@@ -53,7 +53,8 @@ const promptText = (n, a) => (n === 'session_report'
 
 // ---------- pont vers l'application ----------
 function endpoint() {
-  try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'config', 'mcp-endpoint.json'), 'utf8')); } catch { return null; }
+  // seul un pipe local de l'application est accepté : le jeton ne doit jamais partir vers une autre machine ou un autre programme
+  try { const ep = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'config', 'mcp-endpoint.json'), 'utf8')); return /^\\\\\.\\pipe\\monespace-mcp-[0-9a-f]{12}$/.test(ep.pipeName) ? ep : null; } catch { return null; }
 }
 function bridgeCall(method, params) {
   return new Promise((resolve, reject) => {
@@ -68,7 +69,7 @@ function bridgeCall(method, params) {
     sock.on('data', (c) => {
       buf += c; let i;
       while ((i = buf.indexOf('\n')) >= 0) {
-        const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1);
+        let m; try { m = JSON.parse(buf.slice(0, i)); } catch { return end(reject, new Error('Réponse illisible de FILORBE.')); } buf = buf.slice(i + 1);
         if (m.error) return end(reject, new Error(m.error.message));
         if (stage === 0) { stage = 1; sock.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method, params }) + '\n'); } else return end(resolve, m.result);
       }

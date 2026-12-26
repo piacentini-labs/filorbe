@@ -21,6 +21,9 @@ export type Notifier = (e: { entity: 'project' | 'note' | 'task' | 'event' | 'tr
 
 export interface Services { db: Db; notify: Notifier }
 
+/** Chemin d'un fichier du magasin de pièces jointes : `ab/<sha256>.ext`, et rien d'autre (une base restaurée peut avoir été fabriquée). */
+export const isBlobPath = (p: unknown): p is string => typeof p === 'string' && /^[0-9a-f]{2}\/[0-9a-f]{64}\.[a-z0-9]{1,5}$/.test(p);
+
 /** Curseur de pagination à clé (created_at, id). */
 export const encodeCursor = (a: string, b: string): string => Buffer.from(JSON.stringify([a, b])).toString('base64url');
 export function decodeCursor(c?: string): [string, string] | null {

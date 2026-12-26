@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Db } from '../database/db';
 import { AppError, notFound } from '../errors';
 import { logActivity } from './activity';
-import { canPropose, type McpClient } from './mcp';
+import { canPropose, canRead, type McpClient } from './mcp';
 import { getProject, updateProject, setProjectStatus } from './projects';
 import { createNote } from './notes';
 import { createTask, getTask, updateTask, setTaskStatus } from './tasks';
@@ -49,6 +49,8 @@ export function proposeTool(db: Db, c: McpClient, tool: string, raw: any): { pro
   const projectId: string | null = op === 'task.update' ? ((db.prepare('SELECT project_id p FROM tasks WHERE id = ? AND deleted_at IS NULL').get(payload.taskId) as { p: string | null } | undefined)?.p ?? undefined) as never : op === 'project.update' ? payload.projectId : payload.projectId ?? null;
   if (op === 'task.update' && !db.prepare('SELECT 1 FROM tasks WHERE id = ? AND deleted_at IS NULL').get(payload.taskId)) throw notFound('Tâche');
   if (op === 'project.update' && !db.prepare('SELECT 1 FROM projects WHERE id = ? AND deleted_at IS NULL').get(payload.projectId)) throw notFound('Projet');
+  // cible invisible pour Claude : même réponse que si elle n'existait pas
+  if (!canPropose(db, projectId ?? null) && op.endsWith('.update') && !canRead(db, projectId ?? null)) throw notFound(op === 'task.update' ? 'Tâche' : 'Projet');
   if (!canPropose(db, projectId ?? null)) throw new AppError('FORBIDDEN', "Ce projet n'autorise pas les propositions de Claude (réglage « Accès IA » du projet).");
   const dup = idempotencyKey ? db.prepare('SELECT id, status FROM ai_proposals WHERE client_id = ? AND idempotency_key = ?').get(c.id, idempotencyKey) as { id: string; status: string } | undefined : undefined;
   if (dup) return { proposalId: dup.id, status: dup.status, message: 'Proposition déjà enregistrée (clé d\'idempotence).' };

@@ -11,11 +11,12 @@ import { reindexAll, indexIsConsistent } from './services/search';
 import { getAllSettings } from './services/settings';
 import { buildHandlers } from './ipc/registry';
 import { makeGuard } from './ipc/guard';
+import { localDevOrigin } from './dev-url';
 import { CHANNELS, type Channel } from '@shared/channels';
 import type { DataChanged } from '@shared/contract';
 
 const APP_ORIGIN = 'app://renderer/';
-const DEV_URL = process.env['ELECTRON_RENDERER_URL'];
+const DEV_URL = localDevOrigin(process.env['ELECTRON_RENDERER_URL'], app.isPackaged);
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
@@ -189,7 +190,7 @@ async function main(): Promise<void> {
     openDataFolder: () => { void shell.openPath(dataDir); },
     openExternal,
     reveal: (p: string) => { shell.showItemInFolder(p); },
-    pickFiles: async () => { if (process.env.MONESPACE_TEST_PICK) return process.env.MONESPACE_TEST_PICK.split('|'); /* pilotage des tests automatisés uniquement */ if (!win) return []; const r = await dialog.showOpenDialog(win, { title: 'Ajouter une pièce jointe', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Formats acceptés', extensions: allowedExtensions() }] }); return r.canceled ? [] : r.filePaths; },
+    pickFiles: async () => { if (!app.isPackaged && process.env.MONESPACE_TEST_PICK) return process.env.MONESPACE_TEST_PICK.split('|'); /* pilotage des tests automatisés uniquement */ if (!win) return []; const r = await dialog.showOpenDialog(win, { title: 'Ajouter une pièce jointe', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Formats acceptés', extensions: allowedExtensions() }] }); return r.canceled ? [] : r.filePaths; },
     openPath: (p: string) => shell.openPath(p),
     mcpServerPath: () => join(app.getAppPath(), 'mcp', 'mcp-server.cjs'),
     mcpDrop: () => bridge.dropAll(),

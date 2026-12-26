@@ -40,6 +40,23 @@ export function currentVersion(db: Db): number {
   return (db.prepare('SELECT COALESCE(MAX(version),0) v FROM schema_migrations').get() as { v: number }).v;
 }
 
+/**
+ * Refuse une base dont le schéma contient autre chose que ce que créent nos migrations (vue, déclencheur ou table ajoutés),
+ * ou dont l'index de recherche porte des réglages inhabituels : une sauvegarde peut venir d'ailleurs et avoir été fabriquée.
+ */
+export function hasKnownSchema(db: Db): boolean {
+  const read = (d: Db) => d.prepare("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite!_%' ESCAPE '!'").all() as { type: string; name: string; sql: string }[];
+  const key = (o: { type: string; name: string; sql: string }) => `${o.type}|${o.name}|${o.sql.replace(/\s+/g, ' ')}`;
+  const ref = new Database(':memory:');
+  try {
+    const v = currentVersion(db);
+    for (const m of loadMigrations()) if (m.version <= v) ref.exec(m.sql);
+    const known = new Set(read(ref).map(key));
+    if (!read(db).every((o) => known.has(key(o)))) return false;
+    return (db.prepare("SELECT COUNT(*) c FROM search_index_config WHERE k <> 'version'").get() as { c: number }).c === 0;
+  } finally { ref.close(); }
+}
+
 export interface OpenOptions { file: string; appVersion: string; beforeMigrate?: (db: Db, pending: Migration[]) => Promise<void> | void }
 
 /** Ouvre la base : auto_vacuum à la création, refus d'une base trop récente, checksum, migrations transactionnelles. */

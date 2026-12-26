@@ -128,17 +128,20 @@ export function readTool(db: Db, c: McpClient, tool: string, raw: unknown): unkn
       const items = listNotes(db, { projectId: i.projectId, kind: 'observation', category: i.category, status: i.status, limit: i.limit ?? 30 }).items.filter((n) => canRead(db, n.projectId));
       return { items: items.map((n) => ({ id: n.id, projectId: n.projectId, title: n.title, category: n.category, status: n.status, createdAt: n.createdAt, bodyMd: clip(n.bodyMd, 2000), truncated: n.bodyMd.length > 2000 })) };
     }
-    case 'get_observation': { const n = getNote(db, i.id); if (!canRead(db, n.projectId)) throw hidden(); return { ...n, bodyMd: clip(n.bodyMd, 50000) }; }
+    case 'get_observation': { let n; try { n = getNote(db, i.id); } catch { throw hidden(); } if (!canRead(db, n.projectId)) throw hidden(); return { ...n, bodyMd: clip(n.bodyMd, 50000) }; }
     case 'list_tasks': {
       if (i.projectId && !canRead(db, i.projectId)) throw hidden();
       return { items: listTasks(db, { view: i.view ?? 'all', projectId: i.projectId }).items.filter((t) => canRead(db, t.projectId)).slice(0, i.limit ?? 50).map((t) => ({ id: t.id, projectId: t.projectId, title: t.title, status: t.status, priority: t.priority, dueDate: t.dueDate, version: t.version, descriptionMd: clip(t.descriptionMd, 1000) })) };
     }
-    case 'get_agenda': { if (i.projectId && !canRead(db, i.projectId)) throw hidden(); return { items: listEventsRange(db, { from: i.from, to: i.to, projectId: i.projectId }).filter((e) => canRead(db, e.projectId)) }; }
+    case 'get_agenda': { if (i.projectId && !canRead(db, i.projectId)) throw hidden(); return { items: listEventsRange(db, { from: i.from, to: i.to, projectId: i.projectId }).filter((e) => canRead(db, e.projectId)).slice(0, 500).map((e) => ({ ...e, descriptionMd: clip(e.descriptionMd, 2000) })) }; }
     case 'search': return { items: searchQuery(db, { q: i.query, projectId: i.projectId, limit: i.limit ?? 15 }).filter((h) => canRead(db, h.projectId)).map((h) => ({ ...h, excerpt: clip(h.excerpt, 240) })) };
     case 'get_activity_history': {
       if (!canRead(db, i.projectId)) throw hidden();
-      const ok = (id: string) => db.prepare(`SELECT 1 FROM activity_log WHERE id = ? AND ${ACTIVE_ENTITY_SQL}`).get(id) !== undefined;
-      return { items: listActivity(db, { projectId: i.projectId, limit: (i.limit ?? 30) * 3 }).items.filter((x) => ok(x.id) && !/trashed|purged|deleted/.test(x.action)).slice(0, i.limit ?? 30).map((a) => ({ at: a.occurredAt, summary: a.summary, action: a.action })) };
+      const active = (id: string) => db.prepare(`SELECT 1 FROM activity_log WHERE id = ? AND ${ACTIVE_ENTITY_SQL}`).get(id) !== undefined;
+      // un élément déplacé depuis vers un projet masqué emporte son titre : ses anciennes entrées ne sont plus montrées
+      const where = db.prepare('SELECT project_id p FROM notes WHERE id = @e UNION ALL SELECT project_id FROM tasks WHERE id = @e UNION ALL SELECT project_id FROM events WHERE id = @e');
+      const ok = (id: string, entityId: string | null) => { const r = where.get({ e: entityId }) as { p: string | null } | undefined; return active(id) && (!r || r.p === i.projectId || canRead(db, r.p)); };
+      return { items: listActivity(db, { projectId: i.projectId, limit: (i.limit ?? 30) * 3 }).items.filter((x) => ok(x.id, x.entityId) && !/trashed|purged|deleted/.test(x.action)).slice(0, i.limit ?? 30).map((a) => ({ at: a.occurredAt, summary: a.summary, action: a.action })) };
     }
     case 'list_proposals': {
       const rows = db.prepare('SELECT id, operation, status, rationale, error_message, created_at, project_id FROM ai_proposals WHERE client_id = ? AND status = ? ORDER BY created_at DESC LIMIT ?').all(c.id, i.status ?? 'pending', i.limit ?? 30) as any[];

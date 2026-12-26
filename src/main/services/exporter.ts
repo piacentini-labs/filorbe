@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DateTime } from 'luxon';
 import type { Db } from '../database/db';
@@ -8,7 +8,8 @@ import { getProject } from './projects';
 import { listNotes } from './notes';
 import { listTasks } from './tasks';
 import { logActivity, ACTIVE_ENTITY_SQL } from './activity';
-import type { Ctx } from './util';
+import { safeFileName } from './attachments';
+import { type Ctx, isBlobPath } from './util';
 
 export interface ExportOptions { projectId: string; scope: 'full' | 'period' | 'open_tasks'; from?: string; to?: string }
 
@@ -98,8 +99,8 @@ export function exportBundle(db: Db, ctx: Ctx, exportsDir: string, attachmentsRo
       const att = (col: string, id: string) => db.prepare(`SELECT id, file_name, mime_type, size_bytes, sha256, stored_path FROM attachments WHERE ${col} = ? AND deleted_at IS NULL`).all(id) as { id: string; file_name: string; mime_type: string; size_bytes: number; sha256: string; stored_path: string }[];
       const copied = new Set<string>();
       const withDoc = (rows: ReturnType<typeof att>) => rows.map((a) => {
-        const rel = `DOCUMENTS/${a.sha256.slice(0, 12)}_${a.file_name}`;
-        if (o.withFiles && existsSync(join(attachmentsRoot, a.stored_path))) { if (!copied.has(rel)) { mkdirSync(join(tmp, 'DOCUMENTS'), { recursive: true }); writeFileSync(join(tmp, rel), readFileSync(join(attachmentsRoot, a.stored_path))); copied.add(rel); } }
+        const rel = `DOCUMENTS/${a.sha256.slice(0, 12)}_${safeFileName(a.file_name)}`;
+        if (o.withFiles && isBlobPath(a.stored_path) && existsSync(join(attachmentsRoot, a.stored_path))) { if (!copied.has(rel)) { mkdirSync(join(tmp, 'DOCUMENTS'), { recursive: true }); copyFileSync(join(attachmentsRoot, a.stored_path), join(tmp, rel)); copied.add(rel); } }
         return { id: a.id, fileName: a.file_name, mimeType: a.mime_type, sizeBytes: a.size_bytes, sha256: a.sha256, file: o.withFiles && copied.has(rel) ? rel : null };
       });
       const projects = ids.map((id) => {
