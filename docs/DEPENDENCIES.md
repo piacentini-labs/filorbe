@@ -92,7 +92,7 @@ Chargement : uniquement par `import()` dynamique depuis `main/integrations/googl
 
 | Paquet | Version | Rôle |
 |---|---|---|
-| `electron` | **45.3.1** | Runtime (épinglé exactement ; mise à jour de sécurité mensuelle, D17). |
+| `electron` | **45.8.2** | Runtime (épinglé exactement ; mise à jour de sécurité mensuelle, D17). |
 | `electron-vite` | 6.0.0 | Build main / preload / renderer, HMR. |
 | `vite` | 8.3.8 | Bundler. |
 | `@vitejs/plugin-react` | 6.3.0 | Plugin React (compatibilité Vite 8 à confirmer au spike SP1). |
@@ -140,6 +140,7 @@ Outils annexes **hors `package.json`** : `electronegativity` (audit statique Ele
 1. **Versions exactes** : `.npmrc` avec `save-exact=true`, `engine-strict=true` ; lockfile commité ; installation par `npm ci` uniquement.
 2. **Scripts d'installation** : seuls `electron` et `esbuild` en ont légitimement besoin. Un script `check-install-scripts` liste les paquets du lockfile qui déclarent un script `install/postinstall` et **échoue** si un paquet non listé en ajoute un.
 3. **Audit** : `npm audit --omit=dev` à chaque phase et avant toute livraison ; revue manuelle des mises à jour majeures ; mises à jour d'**Electron** traitées comme prioritaires (correctifs de sécurité Chromium).
+   Audit du 26/12/2026 (`npm audit` et base OSV) : 0 alerte. Les outils de construction demandent encore des versions vulnérables ; `overrides` impose les versions corrigées (`cross-spawn` 7.1.2, `tar` 8.2.1 et `node-gyp` 13.2.0 qui l'accompagne, `minimatch` 11.0.27, `semver` 7.8.6). À retirer quand `electron-builder` 27 stable les demandera lui-même. Exceptions connues : `SECURITY.md` §11.1.
 4. **Licences** : script `check-licenses` (liste blanche MIT/ISC/BSD/Apache-2.0/MPL-2.0) ; FullCalendar : **modules standard MIT uniquement**, aucun module « Premium » (qui exigerait une licence).
 5. **Dérive** : aucune plage `^`/`~` dans `package.json` ; une mise à jour = un commit + exécution complète des tests.
 6. **Aucune dépendance « en prévision »** : un paquet n'entre dans `package.json` qu'au moment où la phase qui l'utilise s'ouvre (Google : phase 6).

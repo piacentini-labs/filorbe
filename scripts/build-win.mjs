@@ -3,16 +3,16 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-const run = (cmd, args) => { const r = spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32' && cmd === 'npx' }); if (r.status !== 0) { console.error(`échec : ${cmd} ${args.join(' ')}`); process.exit(r.status ?? 1); } };
+const run = (cmd, args) => { const r = spawnSync(cmd, args, { stdio: 'inherit' }); if (r.status !== 0) { console.error(`échec : ${cmd} ${args.join(' ')}`); process.exit(r.status ?? 1); } };
 const mode = process.env.SIGNING_MODE || 'none';
-const args = ['electron-builder', '--win', '--x64'];
+const args = ['node_modules/electron-builder/cli.js', '--win', '--x64'];
 if (mode !== 'none') {
   if (!existsSync('electron-builder.signing.yml')) { console.error('SIGNING_MODE≠none : electron-builder.signing.yml (non versionné) est requis.'); process.exit(1); }
   args.push('--config', 'electron-builder.yml', '--config', 'electron-builder.signing.yml');
 }
-run('npx', args);
+run(process.execPath, args);
 const exe = 'dist/win-unpacked/FILORBE.exe';
-run('node', ['scripts/verify-fuses.cjs', exe]);
+run(process.execPath, ['scripts/verify-fuses.cjs', exe]);
 const setup = readdirSync('dist').find((f) => /Setup.*\.exe$/.test(f));
 if (!setup) { console.error('installeur introuvable'); process.exit(1); }
 run('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/verify-signature.ps1', '-Path', join('dist', setup)]);
