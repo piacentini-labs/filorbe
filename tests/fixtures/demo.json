@@ -1,0 +1,10 @@
+{
+  "avertissement": "Données entièrement fictives. Ne jamais y mettre un nom, un titre ou un contenu réel.",
+  "projet": { "nom": "Projet Alpha", "description": "Description de démonstration", "export": "EXPORT_PROJET_ALPHA" },
+  "projetDeveloppement": "Projet Développement",
+  "projetDocumentation": "Projet Documentation",
+  "note": "Note de démonstration",
+  "observation": { "titre": "Observation de référence", "corps": "# Détail\nTexte fictif", "recherche": "référence" },
+  "tache": "Tâche de démonstration",
+  "evenement": "Événement de démonstration"
+}

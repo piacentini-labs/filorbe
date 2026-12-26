@@ -15,7 +15,7 @@ import { exportProject, demote } from '../../src/main/services/exporter';
 import { getDashboard } from '../../src/main/services/dashboard';
 import { listActivity } from '../../src/main/services/activity';
 import { getAllSettings, setSetting } from '../../src/main/services/settings';
-import { AppError } from '../../src/main/errors';
+import { AppError } from '../../src/main/errors'; import DEMO from '../fixtures/demo.json';
 
 let dir: string; let db: Db; let trash: TrashService;
 beforeEach(async () => {
@@ -50,9 +50,9 @@ describe('base et migrations', () => {
 
 describe('projets', () => {
   it('crée, modifie avec concurrence optimiste, archive sans toucher au contenu, restaure', () => {
-    const p = createProject(db, USER, { name: 'Projet Alpha', priority: 'high' });
-    const n = createNote(db, USER, { projectId: p.id, title: 'Note de démonstration', category: 'problem' });
-    const up = updateProject(db, USER, p.id, p.version, { description: 'Description de démonstration' });
+    const p = createProject(db, USER, { name: DEMO.projet.nom, priority: 'high' });
+    const n = createNote(db, USER, { projectId: p.id, title: DEMO.note, category: 'problem' });
+    const up = updateProject(db, USER, p.id, p.version, { description: DEMO.projet.description });
     expect(up.version).toBe(p.version + 1);
     expect(code(() => updateProject(db, USER, p.id, p.version, { description: 'périmé' }))).toBe('CONFLICT');
     const arch = archiveProject(db, USER, p.id, up.version);
@@ -103,12 +103,12 @@ describe('notes et observations', () => {
 
 describe('tâches et agenda', () => {
   it('observation → tâche sans perdre l\'observation ; vues du jour / retard / sans échéance', () => {
-    const n = createNote(db, USER, { title: 'Tâche de démonstration' });
+    const n = createNote(db, USER, { title: DEMO.tache });
     const t = createTaskFromNote(db, USER, n.id, { dueDate: '2026-11-10' });
     expect(t.origin).toBe('observation'); expect(t.originNoteId).toBe(n.id);
-    expect(getNote(db, n.id).title).toBe('Tâche de démonstration'); expect(getNote(db, n.id).linkedTaskIds).toEqual([t.id]);
+    expect(getNote(db, n.id).title).toBe(DEMO.tache); expect(getNote(db, n.id).linkedTaskIds).toEqual([t.id]);
     createTask(db, USER, { title: 'aujourd\'hui', dueDate: '2026-11-12' }); createTask(db, USER, { title: 'sans date' });
-    expect(listTasks(db, { view: 'overdue' }, '2026-11-12').items.map((x) => x.title)).toEqual(['Tâche de démonstration']);
+    expect(listTasks(db, { view: 'overdue' }, '2026-11-12').items.map((x) => x.title)).toEqual([DEMO.tache]);
     expect(listTasks(db, { view: 'today' }, '2026-11-12').items).toHaveLength(1);
     expect(listTasks(db, { view: 'no_due' }, '2026-11-12').items).toHaveLength(1);
     expect(listTasks(db, { view: 'week' }, '2026-11-12').items).toHaveLength(2); // semaine du 9 au 15 : tâche du 10 et du 12
@@ -254,13 +254,13 @@ describe('sauvegarde et export', () => {
     expect(() => bs.verify('../../etc')).toThrow();
   });
   it('export Markdown : fichiers attendus, titres rétrogradés, refus d\'écraser un dossier étranger, aucun contenu en corbeille', () => {
-    const p = createProject(db, USER, { name: 'Projet Alpha' });
+    const p = createProject(db, USER, { name: DEMO.projet.nom });
     createNote(db, USER, { projectId: p.id, title: 'P1', bodyMd: '# Titre\ntexte', category: 'problem' });
     const gone = createNote(db, USER, { projectId: p.id, title: 'SUPPRIMEE', bodyMd: 'x' });
     trash.trash(USER, 'note', gone.id, gone.version);
     const out = join(dir, 'exports');
     const r = exportProject(db, USER, out, { projectId: p.id, scope: 'full' });
-    expect(r.path.endsWith('EXPORT_PROJET_ALPHA')).toBe(true);
+    expect(r.path.endsWith(DEMO.projet.export)).toBe(true);
     for (const f of ['README.md', 'PRESENTATION.md', 'ETAT_ACTUEL.md', 'HISTORIQUE.md', 'PROBLEMES.md', 'TACHES.md', 'DECISIONS.md', 'CONTEXTE_CLAUDE.md', 'manifest.json']) expect(existsSync(join(r.path, f))).toBe(true);
     const hist = readFileSync(join(r.path, 'HISTORIQUE.md'), 'utf8');
     expect(hist).toContain('##### Titre'); expect(hist).not.toContain('SUPPRIMEE'); expect(hist).toContain('<!-- id:');

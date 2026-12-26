@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import DEMO from '../fixtures/demo.json'; import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,12 +16,12 @@ const NOW = new Date(2026, 10, 13, 10, 0, 0); // 13/11/2026 10:00 (heure locale)
 
 describe('rappels', () => {
   it('signale une échéance proche une seule fois, jamais une tâche lointaine ou terminée', () => {
-    const near = createTask(db, USER, { title: 'Tâche de démonstration', dueDate: '2026-11-13', dueTime: '10:20' });
+    const near = createTask(db, USER, { title: DEMO.tache, dueDate: '2026-11-13', dueTime: '10:20' });
     createTask(db, USER, { title: 'Plus tard', dueDate: '2026-11-13', dueTime: '17:00' });
     const done = createTask(db, USER, { title: 'Déjà faite', dueDate: '2026-11-13', dueTime: '10:10' }); setTaskStatus(db, USER, done.id, done.version, 'done');
     createTask(db, USER, { title: 'Sans heure', dueDate: '2026-11-13' });
     const due = computeDue(db, NOW);
-    expect(due.map((d) => d.body)).toEqual(['Tâche de démonstration — à 10:20']); expect(due[0]!.title).toBe('Échéance proche');
+    expect(due.map((d) => d.body)).toEqual([`${DEMO.tache} — à 10:20`]); expect(due[0]!.title).toBe('Échéance proche');
     markNotified(db, due[0]!.key);
     expect(computeDue(db, NOW)).toEqual([]);
     expect(near.id).toBeTruthy();

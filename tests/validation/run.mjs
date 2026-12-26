@@ -11,6 +11,7 @@ const require = createRequire(join(ROOT, 'package.json'));
 const Database = require('better-sqlite3');
 const EXE = join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
 const BAT = join(ROOT, 'Lancer FILORBE.bat');
+const DEMO = JSON.parse(readFileSync(new URL('../fixtures/demo.json', import.meta.url), 'utf8')); // données fictives uniquement
 const REPORT = join(ROOT, 'RAPPORT_VALIDATION_V1.md');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; let section = '';
@@ -143,11 +144,11 @@ try {
   });
   await guard('création de projet', async () => {
     await app.go('#/projects'); await app.click('button', 'Nouveau projet'); await sleep(400);
-    await app.fill('Nom', 'Projet Alpha'); await app.fill('Description', 'Description de démonstration'); await app.fill('Priorité', 'Haute');
+    await app.fill('Nom', DEMO.projet.nom); await app.fill('Description', DEMO.projet.description); await app.fill('Priorité', 'Haute');
     await app.click('button', 'Enregistrer', true); await sleep(900);
     const p = (await app.api('projects', 'list', {})).items;
-    check('projet créé via le formulaire', p.length === 1 && p[0].name === 'Projet Alpha' && p[0].priority === 'high');
-    check('le projet apparaît dans la liste', (await app.text()).includes('Projet Alpha'));
+    check('projet créé via le formulaire', p.length === 1 && p[0].name === DEMO.projet.nom && p[0].priority === 'high');
+    check('le projet apparaît dans la liste', (await app.text()).includes(DEMO.projet.nom));
     ids.project = p[0].id;
   });
   await guard('rattacher la note à un projet (panneau contextuel)', async () => {
@@ -155,7 +156,7 @@ try {
     check('« À trier » liste la capture', (await app.text()).includes('Idée de test capturée'));
     await app.click('button', 'Idée de test capturée'); await sleep(600);
     await app.click('button', 'Modifier', false); await sleep(600);
-    await app.fill('Projet', 'Projet Alpha'); await app.fill('Catégorie', 'Idée');
+    await app.fill('Projet', DEMO.projet.nom); await app.fill('Catégorie', 'Idée');
     await app.click('button', 'Enregistrer', true); await sleep(1000);
     const n = await app.api('notes', 'get', { id: ids.capture });
     check('note rattachée au projet, catégorie posée, date de création conservée', n.projectId === ids.project && n.category === 'idea' && n.updatedAt >= n.createdAt);
@@ -163,13 +164,13 @@ try {
     await app.fill('Projet actif', 'Tous les projets'); await sleep(500);
   });
   await guard('observation, tâche, événement', async () => {
-    const obs = await app.api('notes', 'create', { projectId: ids.project, title: 'Observation de référence', bodyMd: '# Détail\nTexte fictif', category: 'problem' });
+    const obs = await app.api('notes', 'create', { projectId: ids.project, title: DEMO.observation.titre, bodyMd: DEMO.observation.corps, category: 'problem' });
     ids.obs = obs.id;
     await app.go('#/tasks'); await app.click('button', 'Nouvelle tâche'); await sleep(400);
-    await app.fill('Titre', 'Écrire la documentation'); await app.fill('Projet', 'Projet Alpha'); await app.fill('Échéance', today);
+    await app.fill('Titre', DEMO.tache); await app.fill('Projet', DEMO.projet.nom); await app.fill('Échéance', today);
     await app.click('button', 'Enregistrer', true); await sleep(900);
     let t = (await app.api('tasks', 'list', { view: 'today' })).items;
-    check('tâche créée avec échéance aujourd\'hui → vue « Aujourd\'hui »', t.length === 1 && t[0].title === 'Écrire la documentation');
+    check('tâche créée avec échéance aujourd\'hui → vue « Aujourd\'hui »', t.length === 1 && t[0].title === DEMO.tache);
     ids.task = t[0].id;
     await app.ev(`document.querySelector('[aria-label="Terminer"]').click()`); await sleep(900);
     const done = await app.api('tasks', 'get', { id: ids.task });
@@ -178,21 +179,21 @@ try {
     const ft = await app.api('tasks', 'createFromNote', { noteId: ids.obs, overrides: { dueDate: today } });
     ids.task2 = ft.id;
     const o2 = await app.api('notes', 'get', { id: ids.obs });
-    check('observation → tâche : l\'observation est intacte et liée', o2.title === 'Observation de référence' && o2.linkedTaskIds.includes(ft.id) && ft.originNoteId === ids.obs);
+    check('observation → tâche : l\'observation est intacte et liée', o2.title === DEMO.observation.titre && o2.linkedTaskIds.includes(ft.id) && ft.originNoteId === ids.obs);
     await app.go('#/agenda'); await app.click('button', 'Nouvel événement'); await sleep(500);
-    await app.fill('Titre', 'Événement de démonstration'); await app.fill('Début', `${today}T10:00`); await app.fill('Fin', `${today}T11:30`);
+    await app.fill('Titre', DEMO.evenement); await app.fill('Début', `${today}T10:00`); await app.fill('Fin', `${today}T11:30`);
     await app.click('button', 'Enregistrer', true); await sleep(1000);
     const evs = await app.api('events', 'listRange', { from: `${today}T00:00:00.000Z`, to: new Date(Date.now() + 2 * 864e5).toISOString() });
-    check('événement créé via l\'agenda', evs.some((e) => e.title === 'Événement de démonstration' && e.endAt));
+    check('événement créé via l\'agenda', evs.some((e) => e.title === DEMO.evenement && e.endAt));
     check('calendrier rendu (FullCalendar)', await app.ev(`!!document.querySelector('.fc-view')`));
     await app.api('events', 'create', { title: 'Journée complète', allDay: true, startDate: today });
     const j = (await app.api('events', 'listRange', { from: `${today}T00:00:00.000Z`, to: new Date(Date.now() + 2 * 864e5).toISOString() })).find((e) => e.title === 'Journée complète');
     check('événement « toute la journée » : fin exclusive (lendemain)', j && j.endDate > j.startDate);
   });
   await guard('recherche, thème, export', async () => {
-    await app.ev(`(() => { const i = document.getElementById('global-search'); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(i, 'référence'); i.dispatchEvent(new Event('input', { bubbles: true })); i.form.requestSubmit(); })()`); await sleep(1200);
+    await app.ev(`(() => { const i = document.getElementById('global-search'); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(i, '${DEMO.observation.recherche}'); i.dispatchEvent(new Event('input', { bubbles: true })); i.form.requestSubmit(); })()`); await sleep(1200);
     const txt = await app.text();
-    check('recherche globale trouve l\'observation (barre du haut)', txt.includes('Observation de référence'));
+    check('recherche globale trouve l\'observation (barre du haut)', txt.includes(DEMO.observation.titre));
     const acc = await app.api('search', 'query', { q: 'idee' });
     check('recherche insensible aux accents (« idee » trouve « Idée »)', acc.length >= 1);
     await app.go('#/settings');
@@ -201,9 +202,9 @@ try {
     await app.api('settings', 'set', { key: 'ui.fontScale', value: 1.2 });
     await app.go(`#/projects/${ids.project}`); await sleep(500);
     await app.click('button', 'Exporter pour Claude'); await sleep(1500);
-    const exp = join(D, 'exports', 'EXPORT_PROJET_ALPHA');
+    const exp = join(D, 'exports', DEMO.projet.export);
     check('export pour Claude : dossier et 9 fichiers', existsSync(exp) && ['README.md', 'PRESENTATION.md', 'ETAT_ACTUEL.md', 'HISTORIQUE.md', 'PROBLEMES.md', 'TACHES.md', 'DECISIONS.md', 'CONTEXTE_CLAUDE.md', 'manifest.json'].every((f) => existsSync(join(exp, f))));
-    if (existsSync(exp)) { const h = readFileSync(join(exp, 'HISTORIQUE.md'), 'utf8'); check('export : observation présente, titres rétrogradés, identifiant tracé', h.includes('Observation de référence') && h.includes('##### Détail') && h.includes('<!-- id:')); }
+    if (existsSync(exp)) { const h = readFileSync(join(exp, 'HISTORIQUE.md'), 'utf8'); check('export : observation présente, titres rétrogradés, identifiant tracé', h.includes(DEMO.observation.titre) && h.includes('##### Détail') && h.includes('<!-- id:')); }
   });
   // données supplémentaires pour la persistance
   await guard('jeu de données complémentaire', async () => {
@@ -232,7 +233,7 @@ try {
     check('thème mémorisé (sombre) et appliqué dès le démarrage', snapB.theme === 'dark' && await app.ev(`document.documentElement.classList.contains('dark')`));
     check('taille de texte mémorisée', snapB.fontScale === 1.2);
     check('la corbeille a survécu au redémarrage', snapB.trash.length === 1);
-    const s = await app.api('search', 'query', { q: 'référence' });
+    const s = await app.api('search', 'query', { q: DEMO.observation.recherche });
     check('recherche fonctionne après redémarrage', s.length >= 1);
     const r = await app.raw('trash', 'purge', { purgeToken: 'x', confirmation: 'SUPPRIMER' });
     check('aucun jeton de purge ne survit au redémarrage', r.ok === false);
@@ -266,18 +267,18 @@ try {
     await app.click('button', 'Mettre à la corbeille'); await sleep(1200);
     const lst = (await app.api('projects', 'list', {})).items;
     check('projet et contenu disparaissent des listes', !lst.some((p) => p.id === ids.project) && (await app.api('notes', 'list', { projectId: ids.project })).items.length === 0);
-    check('notes du projet introuvables à la recherche', (await app.api('search', 'query', { q: 'référence' })).length === 0);
+    check('notes du projet introuvables à la recherche', (await app.api('search', 'query', { q: DEMO.observation.recherche })).length === 0);
     check('bouton « Annuler » proposé', (await app.text()).includes('Annuler'));
     await app.click('button', 'Annuler', true); await sleep(1200);
     const after = await snapshot(app, { versions: false });
     check('« Annuler » restaure tout à l\'identique (sans perte ni doublon)', same(before, after), diff(before, after));
-    check('recherche retrouve de nouveau les éléments', (await app.api('search', 'query', { q: 'référence' })).length >= 1);
+    check('recherche retrouve de nouveau les éléments', (await app.api('search', 'query', { q: DEMO.observation.recherche })).length >= 1);
 
     // restauration depuis la page Corbeille
     const pr = (await app.api('projects', 'list', {})).items.find((p) => p.id === ids.project);
     await app.api('projects', 'trash', { id: pr.id, v: pr.version, mode: 'with_content' });
     await app.go('#/archives'); await app.click('[role=tab]', 'Corbeille'); await sleep(900);
-    check('page Archives → Corbeille liste le projet avec son contenu', (await app.text()).includes('Projet Alpha') && (await app.text()).includes('note(s)'));
+    check('page Archives → Corbeille liste le projet avec son contenu', (await app.text()).includes(DEMO.projet.nom) && (await app.text()).includes('note(s)'));
     await app.click('button', 'Restaurer', false); await sleep(1200);
     const after2 = await snapshot(app, { versions: false });
     check('restauration depuis la corbeille identique (mêmes ids, titres, dates, rattachements)', after2.notes.length === before.notes.length && after2.tasks.length === before.tasks.length && after2.projects.length === before.projects.length, diff(before, after2));
@@ -291,7 +292,7 @@ try {
     check('mode « garder le contenu » : toutes les notes du projet passent dans « À trier »', projNotes.length > 0 && projNotes.every((i) => inboxIds.includes(i)), `${projNotes.length} notes`);
     const batch = (await app.api('trash', 'list', {})).items.find((t) => t.rootId === ids.project);
     await app.api('trash', 'restore', { batchId: batch.batchId });
-    check('projet restauré ; le contenu détaché reste détaché (pas de doublon)', (await app.api('notes', 'list', { projectId: ids.project })).items.length === 0 && (await app.api('projects', 'get', { id: ids.project })).name === 'Projet Alpha');
+    check('projet restauré ; le contenu détaché reste détaché (pas de doublon)', (await app.api('notes', 'list', { projectId: ids.project })).items.length === 0 && (await app.api('projects', 'get', { id: ids.project })).name === DEMO.projet.nom);
     for (const i of projNotes) { const n = await app.api('notes', 'get', { id: i }); await app.api('notes', 'assignProject', { id: i, v: n.version, projectId: ids.project }); }
   });
   await guard('purge définitive', async () => {
@@ -562,8 +563,8 @@ try {
     check('la page affiche les groupes distincts + « Sans dossier »', (await has('DOSSIER ALPHA')) && (await has('DOSSIER BETA')) && (await has('SANS DOSSIER')));
     // projet créé directement dans un dossier
     await app.click('[data-folder="DOSSIER ALPHA"] button', 'Projet ici'); await sleep(500);
-    await app.fill('Nom', 'Projet Développement'); await app.click('[role=dialog] button', 'Enregistrer'); await sleep(1000);
-    const pl = (await app.api('projects', 'list', {})).items.find((p) => p.name === 'Projet Développement');
+    await app.fill('Nom', DEMO.projetDeveloppement); await app.click('[role=dialog] button', 'Enregistrer'); await sleep(1000);
+    const pl = (await app.api('projects', 'list', {})).items.find((p) => p.name === DEMO.projetDeveloppement);
     check('« Projet ici » crée le projet directement dans le dossier', pl?.folderId === fl[0].id);
     await app.api('notes', 'create', { title: 'Observation du projet Développement', projectId: pl.id }); await app.api('tasks', 'create', { title: 'Tâche du projet Développement', projectId: pl.id });
     const libre = await app.api('projects', 'create', { name: 'Projet non classé' });
@@ -586,7 +587,7 @@ try {
     check('déplacer un dossier vers le bas change l\'ordre', fl.map((f) => f.name).join('|') === 'DOSSIER BETA|DOSSIER ALPHA');
     // replier : mémorisé après redémarrage
     await app.click('[aria-label="Replier le dossier DOSSIER ALPHA"]'); await sleep(800);
-    check('dossier replié : ses projets ne sont plus affichés', !(await app.ev(`document.querySelector('[data-folder="DOSSIER ALPHA"]').innerText.includes('Projet Développement')`)));
+    check('dossier replié : ses projets ne sont plus affichés', !(await app.ev(`document.querySelector('[data-folder="DOSSIER ALPHA"]').innerText.includes(DEMO.projetDeveloppement)`)));
     await app.closeGracefully(); app = await launch({ dataDir: D });
     check('l\'état replié est mémorisé après redémarrage', (await app.api('folders', 'list')).find((f) => f.name === 'DOSSIER ALPHA').collapsed === true);
     await app.go('#/projects'); await sleep(900);
@@ -739,7 +740,7 @@ const ok = results.filter((r) => r.ok); const ko = results.filter((r) => !r.ok);
 const secs = [...new Set(results.map((r) => r.section))];
 const lines = [
   '# Rapport de validation automatique — FILORBE V1', '',
-  `Date : ${new Date().toLocaleString('fr-FR')} · Durée : ${Math.round((Date.now() - t0) / 1000)} s · Application réelle (Electron), données jetables (le vrai dossier de données n'est pas touché).`, '',
+  `Date : ${new Date().toLocaleDateString('fr-FR')} · Durée : ${Math.round((Date.now() - t0) / 1000)} s · Application réelle (Electron), données jetables (le vrai dossier de données n'est pas touché).`, '',
   `**Résultat : ${ok.length} réussis · ${ko.length} échoués · ${results.length} contrôles**`, '',
 ];
 for (const s of secs) {
