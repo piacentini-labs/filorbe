@@ -122,6 +122,15 @@ The database is **not encrypted** by FILORBE. Protect your Windows session and y
 - Before a restore, FILORBE shows a comparison and backs up the current state.
 - Backups include attachments. They are stored **on the same disk**: copy them elsewhere to survive a disk failure.
 
+## Security
+
+- Everything stays on your computer: no account, no telemetry, no cloud service. The interface cannot make network requests.
+- The window is sandboxed and isolated from Node.js. Every call to the main process is checked and validated.
+- AI access is off by default. Assistants can read only the projects you allow, and every change waits for your approval.
+- Restored backups are checked before use, because a backup may come from another computer.
+- Data and backups are **not encrypted**. Protect your Windows account and consider BitLocker.
+- As of December 26, 2026, dependency audits (`npm audit` and OSV) report no known vulnerability. Four published SQLite flaws have no fixed version yet; see [how FILORBE limits them](docs/SECURITY.md) (section 11.1, in French).
+
 ## Known limitations
 
 - The interface and most of the documentation are in French.

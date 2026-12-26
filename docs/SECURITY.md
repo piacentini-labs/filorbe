@@ -307,6 +307,9 @@ Synthèse (détail : `MCP_ARCHITECTURE.md`) :
 - Portées `read` / `propose` distinctes, permission **par projet**, interrupteur général **désactivé par défaut**.
 - **Aucun outil de suppression, de restauration ni de purge** (D11) ; toute écriture — y compris `propose_task_update` (clôture de tâche : `status` et `descriptionMd` seulement) — = **proposition** validée par l'utilisateur ; application transactionnelle ; détection de conflit par champ ; **éléments en corbeille invisibles**.
 - Quotas, plafonds de taille, journal d'appels (`mcp_call_log`), contenu non fiable traité comme donnée.
+- Expiration et révocation vérifiées **à chaque appel** ; 32 connexions au plus, fermées après 10 s sans identification.
+- Le serveur MCP n'envoie le jeton qu'à un pipe local `monespace-mcp-…` ; le fichier de point d'accès est effacé à chaque démarrage.
+- Un élément masqué et un élément inexistant donnent la même réponse ; l'historique d'un projet omet les éléments partis vers un projet masqué.
 - Le fuse `RunAsNode` reste **désactivé** (serveur lancé avec le Node système, **référence 24.21**, D02).
 
 ---
@@ -344,11 +347,18 @@ Rotation (5 fichiers × 5 Mo) ; niveaux configurables ; **rédaction** des jeton
 | Rétention | D13 : 7 quotidiennes + 4 hebdomadaires + 3 mensuelles + 5 pré-migration. |
 | Restauration | **En deux temps** (§CdC 16) : `prepare` (validation + résumé + jeton à usage unique 5 min) puis `confirm` (phrase de confirmation). Exécutée en **mode maintenance** : arrêt des services, sauvegarde de l'état courant, remplacement, vérification, redémarrage ; en cas d'échec, **retour automatique** à l'état précédent. |
 | Compatibilité | Refus d'une sauvegarde de schéma plus récent que l'application. |
+| Sauvegarde fabriquée | Une sauvegarde peut venir d'un autre poste : manifeste validé (son identifiant doit être le nom de son dossier), schéma comparé à celui des migrations (aucune vue, table ou déclencheur ajoutés), contrôle sur une copie temporaire, chemins de pièces jointes limités à `ab/<sha256>.ext`, **index de recherche reconstruit** depuis les textes. |
 | Confidentialité | Sauvegardes non chiffrées (D14) : l'interface avertit si le dossier est dans un emplacement synchronisé dans le cloud. |
 | Export complet (§CdC 16) | Archive zip portable (JSON + Markdown + pièces jointes), mêmes protections de chemin ; **sans** secrets, données MCP/Google ni **corbeille**. |
 | Corbeille et sauvegardes (D07) | Une sauvegarde est un instantané de **toute** la base : elle contient la corbeille. Une **purge ne réécrit pas** les sauvegardes existantes : les données purgées y subsistent jusqu'à l'expiration de leur rétention (D13 : jusqu'à environ 3 mois). L'aperçu de purge le rappelle ; pour effacer toute trace, l'utilisateur supprime lui-même les sauvegardes concernées (`backups:delete`). |
 | Restaurer une sauvegarde ≠ restaurer depuis la corbeille | **Restaurer une sauvegarde** remplace la base par l'état d'une date : des éléments **purgés depuis** peuvent réapparaître (dans l'état d'alors) et la corbeille revient telle qu'elle était. Aucune confusion possible : actions, libellés, canaux et confirmations distincts (`ARCHITECTURE.md` C18). |
 | Manifeste | Ajoute le nombre de lots en corbeille. |
+
+---
+
+### 11.1 Failles SQLite sans correctif (état au 26/12/2026)
+
+CVE-2026-154739, -154740, -154741 et -154742 touchent la recherche FTS5 jusqu'à SQLite 3.55.0 ; aucune version corrigée n'existe. `better-sqlite3` 13.1.1 embarque SQLite 3.54.1. Elles exigent d'exécuter du SQL choisi par l'attaquant ou d'ouvrir une base fabriquée. FILORBE n'accepte aucun SQL, cite chaque mot recherché (`buildMatch`), refuse les bases au schéma ou aux réglages d'index inconnus et reconstruit l'index à la restauration. **À faire** : mettre à jour `better-sqlite3` dès qu'une version corrigée paraît. Un programme malveillant du même compte, capable de remplacer `monespace.db`, reste hors périmètre (§1.3).
 
 ---
 
