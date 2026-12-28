@@ -6,7 +6,7 @@ import { Settings } from 'luxon';
 import { openDatabase, type Db } from '../../src/main/database/db';
 import { USER } from '../../src/main/services/util';
 import { setSetting } from '../../src/main/services/settings';
-import { createEvent } from '../../src/main/services/events';
+import { createEvent, listEventsRange } from '../../src/main/services/events';
 import { getDashboard } from '../../src/main/services/dashboard';
 import { computeDue } from '../../src/main/services/reminders';
 
@@ -68,5 +68,26 @@ describe('dates locales et horodatages UTC (Europe/Brussels)', () => {
     createEvent(db, USER, { title: 'Congé', allDay: true, startDate: '2026-07-15', endDate: '2026-07-16' });
     expect(upcoming('2026-07-14')).toEqual(['Congé']); expect(upcoming('2026-07-15')).toEqual([]);
     expect(digest('2026-07-14')).toBeNull(); expect(digest('2026-07-15')).toBe('1 événement(s)'); expect(digest('2026-07-16')).toBeNull();
+  });
+
+  /** Titres affichés par l'Agenda pour des jours locaux, bornes à minuit heure belge comme les envoie le calendrier (fin exclusive). */
+  const shown = (from: string, to: string) => listEventsRange(db, { from: new Date(`${from}T00:00`).toISOString(), to: new Date(`${to}T00:00`).toISOString() }).map((e) => e.title);
+  it.each([
+    ['hiver', '2026-12-23', '2026-12-24', '2026-12-25'],
+    ['été', '2026-07-14', '2026-07-15', '2026-07-16'],
+    ['passage à l\'heure d\'été', '2026-03-28', '2026-03-29', '2026-03-30'],
+    ['passage à l\'heure d\'hiver', '2026-10-24', '2026-10-25', '2026-10-26'],
+  ])('Agenda, %s : une journée entière s\'affiche son jour, et seulement ce jour', (_label, eve, day, next) => {
+    createEvent(db, USER, { title: 'Congé', allDay: true, startDate: day });
+    const after = new Date(`${next}T12:00`); after.setDate(after.getDate() + 1);
+    expect(shown(eve, day)).toEqual([]);
+    expect(shown(day, next)).toEqual(['Congé']);
+    expect(shown(next, after.toLocaleDateString('sv-SE'))).toEqual([]);
+  });
+  it('Agenda : le dernier jour visible du mois et les séjours de plusieurs jours sont complets', () => {
+    createEvent(db, USER, { title: 'Dernier jour', allDay: true, startDate: '2026-12-06' });
+    createEvent(db, USER, { title: 'Séjour', allDay: true, startDate: '2026-11-28', endDate: '2026-12-03' });
+    expect(shown('2026-10-26', '2026-12-07')).toEqual(['Séjour', 'Dernier jour']);
+    expect(shown('2026-12-02', '2026-12-03')).toEqual(['Séjour']); expect(shown('2026-12-03', '2026-12-04')).toEqual([]);
   });
 });

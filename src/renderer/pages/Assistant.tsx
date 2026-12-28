@@ -3,12 +3,21 @@ import { useQuery } from '@tanstack/react-query';
 import { Bot, Check, ClipboardCopy, KeyRound, ShieldCheck, X } from 'lucide-react';
 import { api } from '@/services/api';
 import { useAct, useUi } from '@/state';
-import { Badge, Button, Empty, Modal, card, fmtDateTime, input } from '@/components/ui';
+import { Badge, Button, Empty, L, Modal, card, fmtDateTime, input } from '@/components/ui';
+import { CategoryLabel } from '@/components/entities';
 import type { ProposalDto } from '@shared/dto';
 
 const FIELD_LABEL: Record<string, string> = { title: 'Titre', bodyMd: 'Contenu', descriptionMd: 'Description', status: 'Statut', priority: 'Priorité', dueDate: 'Échéance', dueTime: 'Heure', category: 'Catégorie', name: 'Nom', notesMd: 'Notes générales', location: 'Lieu', startAt: 'Début', endAt: 'Fin', startDate: 'Date', endDate: 'Fin', allDay: 'Toute la journée' };
 const TEXT_FIELDS = ['title', 'bodyMd', 'descriptionMd', 'name', 'notesMd'];
-const show = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v));
+/** Valeur lisible : statuts, priorités, catégories et oui/non en français, jamais le code technique. */
+function Val({ k, v, op }: { k: string; v: unknown; op: string }) {
+  if (typeof v === 'boolean') return <>{v ? 'Oui' : 'Non'}</>;
+  if (typeof v !== 'string') return <>{JSON.stringify(v)}</>;
+  if (k === 'category') return <CategoryLabel code={v} />;
+  if (k === 'priority') return <>{L.priority[v] ?? v}</>;
+  if (k === 'status') return <>{(op.startsWith('project.') ? L.projectStatus : L.taskStatus)[v] ?? v}</>;
+  return <>{v}</>;
+}
 
 function Diff({ p }: { p: ProposalDto }) {
   const eff = { ...p.payload, ...(p.editedPayload ?? {}) };
@@ -19,7 +28,7 @@ function Diff({ p }: { p: ProposalDto }) {
         <div className="text-xs text-slate-500">Élément concerné : <b>{p.targetTitle ?? '(introuvable)'}</b></div>
         {Object.entries(patch).map(([k, v]) => (
           <div key={k} className="grid grid-cols-[7rem_1fr] gap-2"><span className="text-slate-500">{FIELD_LABEL[k] ?? k}</span>
-            <span><span className="rounded bg-red-50 px-1 text-red-800 line-through dark:bg-red-950 dark:text-red-200">{show(p.current?.[k] ?? '—')}</span> → <span className="rounded bg-emerald-50 px-1 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">{show(v)}</span></span></div>
+            <span><span className="rounded bg-red-50 px-1 text-red-800 line-through dark:bg-red-950 dark:text-red-200"><Val k={k} v={p.current?.[k] ?? '—'} op={p.operation} /></span> → <span className="rounded bg-emerald-50 px-1 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"><Val k={k} v={v} op={p.operation} /></span></span></div>
         ))}
         {p.conflicts.length > 0 && <p className="rounded-md bg-amber-100 p-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200">⚠ L'élément a changé depuis la lecture de Claude ({p.conflicts.join(', ')}) : l'acceptation sera refusée. Refusez ou modifiez la proposition.</p>}
       </div>
@@ -27,7 +36,7 @@ function Diff({ p }: { p: ProposalDto }) {
   }
   return (
     <dl className="grid grid-cols-[7rem_1fr] gap-x-2 gap-y-1 text-sm">
-      {Object.entries(eff).filter(([k, v]) => !['projectId', 'kind'].includes(k) && v !== null && v !== undefined && v !== '').map(([k, v]) => <><dt key={k + 'd'} className="text-slate-500">{FIELD_LABEL[k] ?? k}</dt><dd key={k} className="whitespace-pre-wrap break-words">{show(v)}</dd></>)}
+      {Object.entries(eff).filter(([k, v]) => !['projectId', 'kind'].includes(k) && v !== null && v !== undefined && v !== '').map(([k, v]) => <><dt key={k + 'd'} className="text-slate-500">{FIELD_LABEL[k] ?? k}</dt><dd key={k} className="whitespace-pre-wrap break-words"><Val k={k} v={v} op={p.operation} /></dd></>)}
     </dl>
   );
 }

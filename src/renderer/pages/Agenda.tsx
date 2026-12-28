@@ -13,6 +13,8 @@ import { Button, Empty, card } from '@/components/ui';
 import { ScopeBanner, useScopeInfo } from '@/components/scope';
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** Décale de n jours civils (une journée peut durer 23 ou 25 h aux changements d'heure). */
+const shiftDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const localDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export function AgendaPage() {
@@ -43,7 +45,7 @@ export function AgendaPage() {
     const ev = arg.event;
     try {
       const v = ev.extendedProps['version'] as number;
-      if (ev.allDay) await api.events.move({ id: ev.id, v, allDay: true, startDate: localDate(ev.start!), endDate: localDate(ev.end ?? new Date(ev.start!.getTime() + 864e5)) });
+      if (ev.allDay) await api.events.move({ id: ev.id, v, allDay: true, startDate: localDate(ev.start!), endDate: localDate(ev.end ?? shiftDays(ev.start!, 1)) });
       else await api.events.move({ id: ev.id, v, allDay: false, startAt: ev.start!.toISOString(), endAt: (ev.end ?? new Date(ev.start!.getTime() + 36e5)).toISOString() });
     } catch (e) { ui.toast(errMsg(e)); arg.revert(); cal.current?.getApi().refetchEvents(); }
   };
@@ -61,7 +63,7 @@ export function AgendaPage() {
             initialView="dayGridMonth" headerToolbar={{ left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' }}
             buttonText={{ month: 'Mois', week: 'Semaine', day: 'Jour', today: "Aujourd'hui" }}
             events={load} editable selectable droppable
-            select={(s) => { ui.edit({ type: 'event', initial: s.allDay ? { projectId: info.projectId, allDay: true, start: s.startStr.slice(0, 10), end: localDate(new Date(s.end.getTime() - 864e5)) } : { projectId: info.projectId, start: `${localDate(s.start)}T${pad(s.start.getHours())}:${pad(s.start.getMinutes())}`, end: `${localDate(s.end)}T${pad(s.end.getHours())}:${pad(s.end.getMinutes())}` } }); }}
+            select={(s) => { ui.edit({ type: 'event', initial: s.allDay ? { projectId: info.projectId, allDay: true, start: s.startStr.slice(0, 10), end: localDate(shiftDays(s.end, -1)) } : { projectId: info.projectId, start: `${localDate(s.start)}T${pad(s.start.getHours())}:${pad(s.start.getMinutes())}`, end: `${localDate(s.end)}T${pad(s.end.getHours())}:${pad(s.end.getMinutes())}` } }); }}
             eventClick={(i) => ui.select({ type: 'event', id: i.event.id })}
             eventDrop={moved} eventResize={moved as never}
             eventReceive={async (i) => {

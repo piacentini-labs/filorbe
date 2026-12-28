@@ -24,11 +24,12 @@ export function getEvent(db: Db, id: string): EventDto {
 }
 
 export function listEventsRange(db: Db, q: { from: string; to: string; projectId?: string | null }): EventDto[] {
-  const fromDate = q.from.slice(0, 10); const toDate = q.to.slice(0, 10);
+  // Les journées entières sont des dates locales : la plage (instants UTC, fin exclusive) est ramenée au premier et au dernier jour locaux touchés.
+  const fromDate = DateTime.fromISO(q.from).toISODate()!; const lastDate = DateTime.fromISO(q.to).minus({ milliseconds: 1 }).toISODate()!;
   if (DateTime.fromISO(q.to).diff(DateTime.fromISO(q.from), 'days').days > 400) throw new AppError('VALIDATION', 'Plage trop large (400 jours maximum).');
   const rows = db.prepare(
-    `${SEL} WHERE e.deleted_at IS NULL AND ((e.all_day = 0 AND e.start_at < ? AND e.end_at > ?) OR (e.all_day = 1 AND e.start_date < ? AND e.end_date > ?)) ${q.projectId === null ? 'AND e.project_id IS NULL' : q.projectId ? 'AND e.project_id = ?' : ''} ORDER BY COALESCE(e.start_at, e.start_date || 'T00:00:00.000Z') LIMIT 2000`,
-  ).all(q.to, q.from, toDate, fromDate, ...(q.projectId ? [q.projectId] : []));
+    `${SEL} WHERE e.deleted_at IS NULL AND ((e.all_day = 0 AND e.start_at < ? AND e.end_at > ?) OR (e.all_day = 1 AND e.start_date <= ? AND e.end_date > ?)) ${q.projectId === null ? 'AND e.project_id IS NULL' : q.projectId ? 'AND e.project_id = ?' : ''} ORDER BY COALESCE(e.start_at, e.start_date || 'T00:00:00.000Z') LIMIT 2000`,
+  ).all(q.to, q.from, lastDate, fromDate, ...(q.projectId ? [q.projectId] : []));
   return rows.map(toDto);
 }
 

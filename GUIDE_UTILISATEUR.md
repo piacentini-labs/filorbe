@@ -1,7 +1,9 @@
 # FILORBE – Personal Workspace · Guide d'utilisation
 
 ## Lancer l'application
-Double-cliquez sur **`Lancer FILORBE.bat`** (à la racine du dossier du projet). Aucune installation, aucun terminal.
+- **Version téléchargée (ZIP)** : décompressez tout le dossier, puis ouvrez **`FILORBE.exe`**.
+- **Depuis le code source** : double-cliquez sur **`Lancer FILORBE.bat`** (à la racine du dossier du projet).
+
 En bas à gauche de la fenêtre : **« Version compilée le … »** — c'est la preuve de la version qui tourne.
 
 Si une erreur s'affiche au démarrage, elle indique la cause (dossier de données inaccessible, base trop récente…). Vos données ne sont jamais supprimées automatiquement.
@@ -41,7 +43,7 @@ Sur un projet, une observation, une tâche ou un événement : **« Ajouter un f
 - **Export portable** : Paramètres → Exports (JSON complet avec pièces jointes, ou Markdown pour Claude Code).
 
 ## Mettre à jour l'application
-1. Fermez FILORBE. 2. **Sauvegardez** (ou vérifiez qu'une sauvegarde récente existe). 3. Remplacez le contenu du dossier du projet par la nouvelle version **en gardant l'ancien dossier** jusqu'à vérification. 4. Relancez avec le `.bat` et contrôlez la date « Version compilée ». Si la base doit être migrée, une sauvegarde « avant migration » est créée automatiquement. Une base plus récente que l'application est refusée (aucune perte).
+1. Fermez FILORBE. 2. **Sauvegardez** (ou vérifiez qu'une sauvegarde récente existe). 3. Décompressez la nouvelle version dans un autre dossier, **en gardant l'ancien** jusqu'à vérification. 4. Ouvrez-la et contrôlez la date « Version compilée ». Si la base doit être migrée, une sauvegarde « avant migration » est créée automatiquement. Une base plus récente que l'application est refusée (aucune perte).
 
 ## Raccourcis
 `Ctrl+N` capture rapide · `Ctrl+K` recherche.

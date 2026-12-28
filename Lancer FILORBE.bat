@@ -1,5 +1,5 @@
 @echo off
-rem Lance FILORBE sans installeur (binaire Electron officiel, signe).
+rem Lance FILORBE sans installeur (programme Electron officiel, non modifie).
 cd /d "%~dp0"
 if not exist "out\main\index.js" (
   echo Premiere execution : preparation de l'application, patientez...

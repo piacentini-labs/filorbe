@@ -1,6 +1,7 @@
 {
   "name": "mon-espace-project-desk",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "license": "GPL-3.0-only",
   "private": true,
   "description": "FILORBE – Personal Workspace : centre de pilotage personnel (projets, carnet de bord, tâches, agenda).",
   "author": "Jessy Piacentini (https://jessy-piacentini.com/)",
@@ -15,6 +16,8 @@
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
     "dist": "electron-vite build && node scripts/build-win.mjs",
+    "notices": "node scripts/notices.mjs",
+    "portable": "electron-vite build && node scripts/build-portable.mjs",
     "start": "electron .",
     "check": "npm run typecheck && npm test",
     "validate": "node tests/validation/run.mjs"

@@ -8,6 +8,12 @@ import { Markdown } from './Markdown';
 import { Attachments } from './Attachments';
 import type { EventDto, NoteDto, ProjectDto, TaskDto } from '@shared/dto';
 
+/** Libellé français d'une catégorie (le code technique reste en base). */
+export function CategoryLabel({ code }: { code: string }) {
+  const cats = useQuery({ queryKey: ['categories'], queryFn: () => api.categories.list() });
+  return <>{cats.data?.find((c) => c.scope === 'note' && c.code === code)?.label ?? code}</>;
+}
+
 export function NoteCard({ n, showProject }: { n: NoteDto; showProject?: boolean }) {
   const ui = useUi();
   const active = ui.sel?.type === 'note' && ui.sel.id === n.id;
@@ -16,7 +22,7 @@ export function NoteCard({ n, showProject }: { n: NoteDto; showProject?: boolean
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{n.title || n.bodyMd.slice(0, 70) || '(sans titre)'}</span>
         <Badge>{L.kind[n.kind]}</Badge>
-        {n.category && <Badge className="bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200">{n.category}</Badge>}
+        {n.category && <Badge className="bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200"><CategoryLabel code={n.category} /></Badge>}
         {n.status === 'resolved' && <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">Résolu</Badge>}
         {showProject && n.projectName && <Badge className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">{n.projectName}</Badge>}
       </div>
@@ -106,7 +112,7 @@ export function ContextPanel() {
       <div className="space-y-3 p-4">
         <div><div className="text-xs uppercase text-slate-500">{L.kind[n.kind]} · {fmtDateTime(n.createdAt)}</div><h2 className="text-lg font-semibold">{n.title || '(sans titre)'}</h2></div>
         <div className="flex flex-wrap gap-1.5">
-          {n.category && <Badge>{n.category}</Badge>}<Badge>{L.noteStatus[n.status]}</Badge>
+          {n.category && <Badge><CategoryLabel code={n.category} /></Badge>}<Badge>{L.noteStatus[n.status]}</Badge>
           {n.projectName ? <Badge className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">{n.projectName}</Badge> : <Badge className="bg-amber-100 text-amber-800">À trier</Badge>}
           {n.tags.map((t) => <Badge key={t}>#{t}</Badge>)}
         </div>

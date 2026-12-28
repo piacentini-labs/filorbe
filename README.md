@@ -6,7 +6,7 @@
 
 FILORBE is a local-first Windows desktop application that brings your projects, notes, tasks, calendar and documents together in one place. Your data stays on your computer: there is no account, no cloud service and no telemetry.
 
-> **Status:** version 0.1.0, early development. The interface is currently **in French only**. No installer is published: run FILORBE from source.
+> **Status:** version 0.1.1, early development. The interface is currently **in French only**. A ready-to-use Windows version is available: see [Download](#download).
 
 [Documentation en français](README.fr.md) · [Guide d'utilisation (français)](GUIDE_UTILISATEUR.md)
 
@@ -32,17 +32,27 @@ The MCP connection is **disabled by default**. Once enabled, an assistant can re
 
 FILORBE itself sends nothing over the network. However, an assistant you connect may send what it reads to its own provider.
 
+## Download
+
+Windows 11, 64-bit. Nothing else to install.
+
+1. Download `FILORBE-0.1.1-Windows-portable.zip` from the [latest release](https://github.com/piacentini-labs/filorbe/releases/latest).
+2. Right-click the ZIP, choose **Extract all**, and keep the whole folder together.
+3. Open `FILORBE.exe`.
+
+The files are not digitally signed by the publisher. See [Windows Smart App Control](#windows-smart-app-control).
+
 ## Technologies
 
 Electron 45 · TypeScript 6 · React 19 · Tailwind CSS 4 · FullCalendar 6 · SQLite (better-sqlite3) · Zod · electron-vite · Vitest · electron-builder
 
-## Requirements
+## Requirements to build from source
 
 - Windows 11, 64-bit
 - [Node.js](https://nodejs.org/) 24 or later, with npm
 - [Git](https://git-scm.com/)
 
-## Installation
+## Run from source
 
 ```powershell
 git clone -c core.autocrlf=false https://github.com/piacentini-labs/filorbe.git
@@ -69,6 +79,8 @@ After the first build, you can also double-click `Lancer FILORBE.bat`.
 | `npm run check` | Types, then tests |
 | `npm run build` | Compile the application into `out/` |
 | `npm run validate` | Drive the real application through a full scenario (windows open and close by themselves) |
+| `npm run portable` | Build the ready-to-use Windows ZIP into `dist/` |
+| `npm run notices` | Update `THIRD-PARTY-NOTICES.md` |
 | `npm run dist` | Build an unsigned Windows installer into `dist/` |
 
 `npm run validate` uses temporary data, never your own, and rewrites `RAPPORT_VALIDATION_V1.md`.
@@ -82,7 +94,7 @@ npm run dev
 
 ### Windows Smart App Control
 
-When Smart App Control is on, Windows blocks unsigned programs, including an installer you build yourself. Running FILORBE from source uses the official Electron program instead.
+When Smart App Control is on, Windows blocks unsigned programs, including an installer you build yourself. The published ZIP therefore contains the official Electron files, unmodified: `FILORBE.exe` is `electron.exe` renamed, so it keeps the Electron icon in File Explorer. Windows recognizes these files even though they carry no publisher signature.
 
 ## Project structure
 
@@ -135,15 +147,16 @@ The database is **not encrypted** by FILORBE. Protect your Windows session and y
 
 - The interface and most of the documentation are in French.
 - Reminders work only while FILORBE is open. There is no system tray icon yet.
-- All-day events may be missing from, or wrongly included in, a displayed period around midnight, because dates are compared in UTC.
 - Attached images have no built-in preview, and files cannot be dropped into the window.
 - AI assistants can propose new events, but cannot propose changes to existing ones.
-- The installer is not signed, and there are no automatic updates.
+- The published files are not digitally signed, and there are no automatic updates.
 - Google Calendar synchronization, recurring events and other languages are not available. See the [roadmap](docs/ROADMAP.md).
 
 ## License
 
-No license has been chosen yet. The source code is publicly visible, but no permission to reuse, modify or redistribute it is granted. All rights reserved.
+FILORBE is free and open-source software, licensed under [GPL-3.0-only](LICENSE), without any warranty. Bundled components keep their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+The license does not cover the FILORBE and Piacentini Labs names and logos.
 
 ## Author
 

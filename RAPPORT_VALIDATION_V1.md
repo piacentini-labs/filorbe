@@ -1,6 +1,6 @@
-# Rapport de validation automatique — MON ESPACE V1
+# Rapport de validation automatique — FILORBE V1
 
-Date : 13/11/2026 · Durée : 218 s · Application réelle (Electron), données jetables (le vrai dossier de données n'est pas touché).
+Date : 29/12/2026 · Durée : 249 s · Application réelle (Electron), données jetables (le vrai dossier de données n'est pas touché).
 
 **Résultat : 172 réussis · 0 échoués · 172 contrôles**
 
@@ -90,9 +90,9 @@ Date : 13/11/2026 · Durée : 218 s · Application réelle (Electron), données 
 - ✅ sauvegarde automatique quotidienne déclenchée à l'heure réglée
 - ✅ sauvegarde automatique valide
 
-## 6. Lancement depuis « Lancer MON ESPACE.bat »
+## 6. Lancement depuis « Lancer FILORBE.bat »
 
-- ✅ le lanceur .bat ouvre MON ESPACE (fenêtre et interface chargées)
+- ✅ le lanceur .bat ouvre FILORBE (fenêtre et interface chargées)
 - ✅ le lanceur fonctionne depuis le dossier du projet (chemin avec espaces et tiret long)
 - ✅ données saisies via le lanceur conservées après fermeture/relance
 - ✅ les fichiers du lanceur existent (.bat de lancement et de validation)
